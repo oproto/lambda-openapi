@@ -80,6 +80,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`OpenApiOutputPath` MSBuild property**
+  - The property was documented but ignored: the specification was always written to `openapi.json` in the project directory
+  - It is now honored. A relative path is relative to the project directory, also when building from another directory
+  - `OpenApiOutputAttribute` is hidden from IntelliSense and documented as infrastructure: the generator emits it, and applying it yourself fails the build with CS0579
+
 - **Required Query Parameters** (#41)
   - `[FromQuery]` parameters are now marked `required: true` when they are non-nullable value types without a default value, such as `int limit` or `Guid companyId`
   - New `OpenApiSchema.Required` property marks any `[FromQuery]` parameter, such as a `string`, as required

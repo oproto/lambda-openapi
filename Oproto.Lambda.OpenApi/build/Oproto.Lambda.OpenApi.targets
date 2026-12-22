@@ -1,16 +1,23 @@
 <Project>
   <PropertyGroup>
     <TasksAssemblyPath>$(MSBuildThisFileDirectory)Oproto.Lambda.OpenApi.Build.dll</TasksAssemblyPath>
+    <!-- Where the specification is written. Set it in the project file to change the location;
+         a relative path is relative to the project directory. -->
+    <OpenApiOutputPath Condition="'$(OpenApiOutputPath)' == ''">openapi.json</OpenApiOutputPath>
   </PropertyGroup>
 
   <UsingTask TaskName="Oproto.Lambda.OpenApi.Build.ExtractOpenApiSpecTask"
              AssemblyFile="$(TasksAssemblyPath)"/>
 
   <Target Name="GenerateOpenApi" AfterTargets="Build">
+    <PropertyGroup>
+      <!-- Combine returns the second path unchanged when it is already absolute -->
+      <_OpenApiFullOutputPath>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(OpenApiOutputPath)'))</_OpenApiFullOutputPath>
+    </PropertyGroup>
     <Message Text="Starting OpenAPI Generation" Importance="high"/>
     <ExtractOpenApiSpecTask
       AssemblyPath="$(TargetDir)$(TargetFileName)"
-      OutputPath="$(ProjectDir)openapi.json"
+      OutputPath="$(_OpenApiFullOutputPath)"
       IntermediateOutputPath="$(IntermediateOutputPath)"
       CompilerGeneratedFilesOutputPath="$(CompilerGeneratedFilesOutputPath)"/>
   </Target>

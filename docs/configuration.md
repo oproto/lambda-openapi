@@ -14,7 +14,7 @@ The following MSBuild properties can be set in your project file to customize Op
 
 | Property | Description | Default |
 |----------|-------------|---------|
-| `OpenApiOutputPath` | The file path where the generated OpenAPI specification will be written | `$(ProjectDir)openapi.json` |
+| `OpenApiOutputPath` | The file path where the generated OpenAPI specification will be written. A relative path is relative to the project directory, for example `docs/api/openapi.json` | `openapi.json` in the project directory |
 | `EmitCompilerGeneratedFiles` | When set to `true`, outputs the source generator files to disk for debugging | `false` |
 | `CompilerGeneratedFilesOutputPath` | Directory where generated source files are written when `EmitCompilerGeneratedFiles` is enabled | `$(BaseIntermediateOutputPath)\GeneratedFiles` |
 
