@@ -180,6 +180,63 @@ public class ExtractOpenApiSpecTaskTests : IDisposable
             p => p.Name == "context"); // FromServices parameter should be excluded
     }
 
+    /// <summary>
+    /// Issue #52: an assembly-level attribute from a dependency that is not next to the assembly
+    /// (like [assembly: LambdaSerializer] without CopyLocalLockFileAssemblies) must not stop extraction.
+    /// </summary>
+    [Fact]
+    public void Execute_AssemblyAttributeFromMissingDependency_StillExtractsSpec()
+    {
+        // A dependency that will not be copied next to the target assembly
+        var dependency = CSharpCompilation.Create(
+            "MissingDependency",
+            new[] { CSharpSyntaxTree.ParseText("public sealed class DepAttribute : System.Attribute { }") },
+            new[] { MetadataReference.CreateFromFile(typeof(object).Assembly.Location) },
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        using var dependencyImage = new MemoryStream();
+        Assert.True(dependency.Emit(dependencyImage).Success);
+
+        // The dependency's attribute comes first, so a lookup that resolves every attribute type fails on it
+        const string json = "{\"openapi\":\"3.0.1\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{}}";
+        var source = "[assembly: DepAttribute]\n" +
+                     $"[assembly: Oproto.Lambda.OpenApi.Attributes.OpenApiOutput(@\"{json.Replace("\"", "\"\"")}\", \"openapi.json\")]\n";
+        var references = new List<MetadataReference>
+        {
+            MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
+            MetadataReference.CreateFromFile(Assembly.Load("System.Runtime").Location),
+            MetadataReference.CreateFromFile(Assembly.Load("netstandard").Location),
+            MetadataReference.CreateFromFile(typeof(Oproto.Lambda.OpenApi.Attributes.OpenApiOutputAttribute).Assembly.Location),
+            MetadataReference.CreateFromImage(dependencyImage.ToArray())
+        };
+        var target = CSharpCompilation.Create("TargetWithMissingDependency",
+            new[] { CSharpSyntaxTree.ParseText(source) }, references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+        var assemblyPath = Path.Combine(_tempDirectory, "TargetWithMissingDependency.dll");
+        using (var fs = File.Create(assemblyPath))
+        {
+            var emit = target.Emit(fs);
+            Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+        }
+        Assert.False(File.Exists(Path.Combine(_tempDirectory, "MissingDependency.dll")));
+
+        var engine = new MockBuildEngine();
+        var task = new ExtractOpenApiSpecTask
+        {
+            AssemblyPath = assemblyPath,
+            OutputPath = _outputPath,
+            // No generated files to fall back on
+            IntermediateOutputPath = Path.Combine(_tempDirectory, "obj"),
+            BuildEngine = engine
+        };
+
+        Assert.True(task.Execute());
+        Assert.True(File.Exists(_outputPath),
+            "Spec not written. Messages: " + string.Join(Environment.NewLine, engine.Messages));
+        Assert.Equal(json, File.ReadAllText(_outputPath));
+        Assert.Empty(engine.WarningMessages);
+    }
+
     [Fact]
     public void Execute_InvalidAssemblyPath_ReturnsFalse()
     {

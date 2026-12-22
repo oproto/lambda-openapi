@@ -55,8 +55,10 @@ public class ExtractOpenApiSpecTask : Task
 
             if (json == null)
             {
-                Log.LogWarning("No OpenAPI specification found. " +
-                    "For AOT builds, ensure EmitCompilerGeneratedFiles=true is set in your project.");
+                Log.LogWarning($"No OpenAPI specification found in {AssemblyPath}. " +
+                    "Check that the project has [LambdaFunction] methods " +
+                    "with [RestApi] or [HttpApi] and references the Oproto.Lambda.OpenApi source generator. " +
+                    "Build with -v:n to see the extraction messages.");
                 return true;
             }
 
@@ -243,6 +245,25 @@ public class ExtractOpenApiSpecTask : Task
     /// </summary>
     private string TryExtractViaReflection()
     {
+        // Read the attribute from the metadata tables first: it needs none of the assembly's dependencies (#52)
+        try
+        {
+            var fromMetadata = OpenApiOutputAttributeReader.Read(AssemblyPath);
+            if (fromMetadata != null)
+            {
+                Log.LogMessage(MessageImportance.High, "Successfully extracted JSON from assembly metadata.");
+                return fromMetadata;
+            }
+
+            Log.LogMessage(MessageImportance.High, "No OpenApiOutput attribute found in assembly metadata.");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Log.LogMessage(MessageImportance.High,
+                $"Reading assembly metadata failed, trying MetadataLoadContext: {ex.Message}");
+        }
+
         try
         {
             var assemblyDir = Path.GetDirectoryName(AssemblyPath);

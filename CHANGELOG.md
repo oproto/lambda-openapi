@@ -80,6 +80,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Spec extraction without `CopyLocalLockFileAssemblies`** (#52)
+  - The build task resolved the type of every assembly-level attribute while looking for its own. In a project whose `bin` folder lacks a dependency (for example `Amazon.Lambda.Core` for `[assembly: LambdaSerializer]`), extraction failed and no specification was written, with only a warning
+  - The task now reads the specification straight from the assembly metadata, without resolving any other assembly
+  - The "No OpenAPI specification found" warning names the assembly and what to check instead of pointing only at AOT builds
+
 - **`OpenApiOutputPath` MSBuild property**
   - The property was documented but ignored: the specification was always written to `openapi.json` in the project directory
   - It is now honored. A relative path is relative to the project directory, also when building from another directory
