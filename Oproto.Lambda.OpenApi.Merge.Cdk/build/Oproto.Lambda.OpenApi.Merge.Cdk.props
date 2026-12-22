@@ -1,0 +1,10 @@
+<Project>
+  <!-- Copies the prebuilt merge Lambda shipped in this package into the output directory of the
+       consuming CDK app, where OpenApiMergeConstruct looks for it (openapi-merge-lambda/). -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\lambda\**\*"
+          Link="openapi-merge-lambda\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+</Project>

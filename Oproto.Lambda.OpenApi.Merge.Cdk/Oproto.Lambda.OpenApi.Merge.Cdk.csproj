@@ -14,18 +14,44 @@
     
     <!-- Documentation -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- NU5100: the bundled Lambda assemblies under lambda/ are deployment content, not references -->
+    <NoWarn>$(NoWarn);CS1591;NU5100</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- AWS CDK -->
-    <PackageReference Include="Amazon.CDK.Lib" Version="2.170.0" />
-    <PackageReference Include="Constructs" Version="10.4.2" />
+    <PackageReference Include="Amazon.CDK.Lib" Version="2.279.0" />
+    <PackageReference Include="Constructs" Version="10.8.1" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Oproto.Lambda.OpenApi.Merge.Lambda\Oproto.Lambda.OpenApi.Merge.Lambda.csproj" />
+    <!-- Build-order only: the Lambda is published and bundled into the package (see PublishMergeLambda).
+         It is not a package dependency and its assembly is not referenced. -->
+    <ProjectReference Include="..\Oproto.Lambda.OpenApi.Merge.Lambda\Oproto.Lambda.OpenApi.Merge.Lambda.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Copies the bundled Lambda into the consuming app's output as openapi-merge-lambda/ -->
+    <None Include="build\Oproto.Lambda.OpenApi.Merge.Cdk.props" Pack="true" PackagePath="build\" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <MergeLambdaPublishDir>$(MSBuildProjectDirectory)/obj/merge-lambda-publish/</MergeLambdaPublishDir>
+  </PropertyGroup>
+
+  <!-- Publishes the merge Lambda for the .NET 10 Lambda runtime and adds it to the package under lambda/.
+       Runs once, in the outer build of the multi-targeting project. -->
+  <Target Name="PublishMergeLambda" BeforeTargets="_GetPackageFiles" Condition="'$(TargetFramework)' == ''">
+    <RemoveDir Directories="$(MergeLambdaPublishDir)" />
+    <MSBuild Projects="..\Oproto.Lambda.OpenApi.Merge.Lambda\Oproto.Lambda.OpenApi.Merge.Lambda.csproj"
+             Targets="Publish"
+             Properties="TargetFramework=net10.0;Configuration=$(Configuration);PublishDir=$(MergeLambdaPublishDir);_MergeLambdaPublish=true" />
+    <ItemGroup>
+      <MergeLambdaFiles Include="$(MergeLambdaPublishDir)**\*" />
+      <None Include="@(MergeLambdaFiles)" Pack="true" PackagePath="lambda\%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />

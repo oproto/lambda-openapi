@@ -121,9 +121,9 @@ public class OpenApiMergeConstruct : Construct
         var function = new Function(this, "MergeFunction", new FunctionProps
         {
             FunctionName = props.FunctionName,
-            Runtime = Runtime.DOTNET_8,
-            Handler = "Oproto.Lambda.OpenApi.Merge.Lambda::Oproto.Lambda.OpenApi.Merge.Lambda.Functions.MergeFunction_HandleMerge_Generated::HandleMerge",
-            Code = Code.FromAsset(GetLambdaAssetPath()),
+            Runtime = Runtime.DOTNET_10,
+            Handler = "Oproto.Lambda.OpenApi.Merge.Lambda::Oproto.Lambda.OpenApi.Merge.Lambda.Functions.MergeFunction_Merge_Generated::Merge",
+            Code = Code.FromAsset(GetLambdaAssetPath(props.LambdaCodePath)),
             MemorySize = props.MemorySize,
             Timeout = Duration.Seconds(props.TimeoutSeconds),
             Environment = new Dictionary<string, string>
@@ -263,21 +263,38 @@ public class OpenApiMergeConstruct : Construct
         });
     }
 
-    private static string GetLambdaAssetPath()
+    /// <summary>
+    /// Name of the directory, next to the CDK app's binaries, that holds the prebuilt merge Lambda.
+    /// </summary>
+    internal const string BundledLambdaDirectory = "openapi-merge-lambda";
+
+    internal static string GetLambdaAssetPath(string? lambdaCodePath)
     {
-        // This returns the path to the Lambda project for bundling
-        // In a real deployment, this would be the published output directory
-        return Path.Combine(
-            Path.GetDirectoryName(typeof(OpenApiMergeConstruct).Assembly.Location) ?? ".",
-            "..",
-            "..",
-            "..",
-            "..",
-            "Oproto.Lambda.OpenApi.Merge.Lambda",
-            "bin",
-            "Release",
-            "net8.0",
-            "publish"
-        );
+        if (!string.IsNullOrWhiteSpace(lambdaCodePath))
+        {
+            if (!Directory.Exists(lambdaCodePath))
+                throw new DirectoryNotFoundException(
+                    $"LambdaCodePath '{lambdaCodePath}' does not exist. Point it at the output of 'dotnet publish' for the merge Lambda.");
+            return lambdaCodePath;
+        }
+
+        // The package's build props copy the Lambda next to the app binaries. Fall back to the
+        // directory of this assembly for hosts that do not copy content files.
+        var candidates = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, BundledLambdaDirectory),
+            Path.Combine(Path.GetDirectoryName(typeof(OpenApiMergeConstruct).Assembly.Location) ?? ".", BundledLambdaDirectory)
+        };
+
+        foreach (var candidate in candidates)
+        {
+            if (Directory.Exists(candidate))
+                return candidate;
+        }
+
+        throw new DirectoryNotFoundException(
+            $"The prebuilt merge Lambda was not found in '{candidates[0]}'. " +
+            "Reference the Oproto.Lambda.OpenApi.Merge.Cdk NuGet package (it copies the Lambda to the output directory), " +
+            "or set OpenApiMergeConstructProps.LambdaCodePath to a published Lambda.");
     }
 }
