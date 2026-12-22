@@ -80,6 +80,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Security schemes with more than one function class**
+  - A project with two or more function classes generated no `components.securitySchemes`: merging the per-class documents kept only the schemas. Operations still carried their security requirements, which then referenced undefined schemes
+  - Security schemes from `[assembly: OpenApiSecurityScheme]` are now kept for any number of function classes
+
 - **Spec extraction without `CopyLocalLockFileAssemblies`** (#52)
   - The build task resolved the type of every assembly-level attribute while looking for its own. In a project whose `bin` folder lacks a dependency (for example `Amazon.Lambda.Core` for `[assembly: LambdaSerializer]`), extraction failed and no specification was written, with only a warning
   - The task now reads the specification straight from the assembly metadata, without resolving any other assembly
