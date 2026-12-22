@@ -361,12 +361,12 @@ The attribute generates an `x-tagGroups` extension in the OpenAPI specification:
 {
   "x-tagGroups": [
     {
-      "name": "User Management",
-      "tags": ["Users", "Authentication", "Roles"]
+      "name": "Product Catalog",
+      "tags": ["Categories", "Inventory", "Products"]
     },
     {
-      "name": "Product Catalog",
-      "tags": ["Products", "Categories", "Inventory"]
+      "name": "User Management",
+      "tags": ["Authentication", "Roles", "Users"]
     }
   ]
 }
@@ -374,7 +374,7 @@ The attribute generates an `x-tagGroups` extension in the OpenAPI specification:
 
 ### Notes
 
-- Tag groups are preserved in the order they are defined
+- For deterministic output, tag groups are sorted by name and the tags in each group are sorted alphabetically. The order of the attributes in the source does not matter
 - Tags referenced in groups do not need to exist in the API; they will still be included in the group definition
 - When merging multiple OpenAPI specifications, tag groups with the same name are merged and their tags are deduplicated
 
