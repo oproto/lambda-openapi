@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Support for single-bucket or dual-bucket configurations
   - Multi-API prefix support with single deployment
   - Standalone CloudFormation template for non-CDK users
+  - The package bundles the prebuilt merge Lambda and copies it to `openapi-merge-lambda/` in the app's output directory; nothing to build or publish. `LambdaCodePath` overrides it
+  - Each release attaches `openapi-merge-lambda-<version>.zip` and `openapi-merge.yaml` for CloudFormation users
+  - Runs on the .NET 10 Lambda runtime (`dotnet10`); requires `Amazon.CDK.Lib` 2.279.0 or later
+  - Fixed the Lambda handler name (`MergeFunction_Merge_Generated::Merge`); the previous value did not match the generated entry point and exceeded the 128 character handler limit
 
 - **Auto-Discovery Mode (Merge Tool)**
   - New `autoDiscover` configuration option for automatic source file discovery

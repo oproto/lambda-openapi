@@ -216,8 +216,8 @@ Resources:
     Properties:
       FunctionName: !Sub '${AWS::StackName}-merge'
       Description: OpenAPI specification merge function
-      Runtime: dotnet8
-      Handler: Oproto.Lambda.OpenApi.Merge.Lambda::Oproto.Lambda.OpenApi.Merge.Lambda.Functions.MergeFunction_HandleMerge_Generated::HandleMerge
+      Runtime: dotnet10
+      Handler: Oproto.Lambda.OpenApi.Merge.Lambda::Oproto.Lambda.OpenApi.Merge.Lambda.Functions.MergeFunction_Merge_Generated::Merge
       Code:
         S3Bucket: !Ref LambdaCodeS3Bucket
         S3Key: !Ref LambdaCodeS3Key

@@ -69,6 +69,14 @@ public class OpenApiMergeConstructProps
     public string? FunctionName { get; init; }
 
     /// <summary>
+    /// Directory with the published merge Lambda. Optional.
+    /// By default the construct uses the prebuilt Lambda that ships in this package and is copied to
+    /// <c>openapi-merge-lambda/</c> in the output directory of the CDK app.
+    /// Set this to deploy a Lambda you built yourself.
+    /// </summary>
+    public string? LambdaCodePath { get; init; }
+
+    /// <summary>
     /// Optional custom name for the Step Functions state machine.
     /// If not specified, CDK will generate a unique name.
     /// </summary>

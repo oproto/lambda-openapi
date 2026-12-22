@@ -12,11 +12,15 @@ dotnet add package Oproto.Lambda.OpenApi.Merge.Cdk
 
 ### CloudFormation (Alternative)
 
-For users who don't use CDK, a standalone CloudFormation template is available at `cloudformation/openapi-merge.yaml`.
+For users who don't use CDK, a standalone CloudFormation template is available at `cloudformation/openapi-merge.yaml` and as a GitHub release asset.
 
 ## Quick Start
 
 ### Using CDK
+
+The package ships the prebuilt merge Lambda (.NET 10 runtime) and copies it to `openapi-merge-lambda/` in your
+app's output directory, so there is nothing to build or publish. To deploy a Lambda you built yourself, set
+`LambdaCodePath` to its publish directory.
 
 ```csharp
 using Amazon.CDK;
@@ -36,22 +40,28 @@ var mergeConstruct = new OpenApiMergeConstruct(this, "OpenApiMerge", new OpenApi
 
 ### Using CloudFormation
 
-1. First, build and package the Lambda function:
+1. Download the prebuilt Lambda package and template from the [GitHub release](https://github.com/oproto/lambda-openapi/releases)
+   (`openapi-merge-lambda-<version>.zip` and `openapi-merge.yaml`):
    ```bash
-   dotnet publish Oproto.Lambda.OpenApi.Merge.Lambda -c Release -o ./publish
+   gh release download v<version> --repo oproto/lambda-openapi \
+     --pattern 'openapi-merge-lambda-*.zip' --pattern 'openapi-merge.yaml'
+   ```
+   Or build it yourself:
+   ```bash
+   dotnet publish Oproto.Lambda.OpenApi.Merge.Lambda -c Release -f net10.0 -o ./publish
    cd publish && zip -r ../lambda-package.zip . && cd ..
    ```
 
 2. Upload the package to S3:
    ```bash
-   aws s3 cp lambda-package.zip s3://your-deployment-bucket/openapi-merge/lambda-package.zip
+   aws s3 cp openapi-merge-lambda-<version>.zip s3://your-deployment-bucket/openapi-merge/lambda-package.zip
    ```
 
 3. Deploy the CloudFormation stack:
    ```bash
    aws cloudformation create-stack \
      --stack-name openapi-merge \
-     --template-body file://Oproto.Lambda.OpenApi.Merge.Cdk/cloudformation/openapi-merge.yaml \
+     --template-body file://openapi-merge.yaml \
      --parameters \
        ParameterKey=InputBucketName,ParameterValue=your-api-specs-bucket \
        ParameterKey=LambdaCodeS3Bucket,ParameterValue=your-deployment-bucket \
