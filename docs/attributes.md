@@ -1224,7 +1224,7 @@ Set the `OpenApiOutputPath` MSBuild property in your project file instead. See [
 
 ```xml
 <PropertyGroup>
-  <OpenApiOutputPath>$(ProjectDir)docs/api/openapi.json</OpenApiOutputPath>
+  <OpenApiOutputPath>docs/api/openapi.json</OpenApiOutputPath>
 </PropertyGroup>
 ```
 
