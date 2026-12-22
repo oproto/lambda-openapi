@@ -217,8 +217,8 @@ public class SkipUnchangedTests : IDisposable
     /// This mirrors the implementation in MergeCommand.cs.
     /// </summary>
     private static async Task<bool> WriteOpenApiDocumentAsync(
-        OpenApiDocument document, 
-        string outputPath, 
+        OpenApiDocument document,
+        string outputPath,
         bool verbose,
         bool force)
     {
@@ -230,7 +230,7 @@ public class SkipUnchangedTests : IDisposable
         }
 
         var json = document.SerializeAsJson(OpenApiSpecVersion.OpenApi3_0);
-        
+
         // Check if file exists and content matches (skip-unchanged feature)
         if (!force && File.Exists(outputPath))
         {

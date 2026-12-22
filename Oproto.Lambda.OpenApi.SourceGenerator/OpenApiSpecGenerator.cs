@@ -199,10 +199,10 @@ using Oproto.Lambda.OpenApi.Attributes;
                 Servers = serverDefinitions.Count > 0 ? serverDefinitions : null,
                 ExternalDocs = externalDocs
             };
-            
+
             // Apply tag groups extension
             ApplyTagGroupsExtension(emptyDoc, tagGroups);
-            
+
             // Sort for deterministic output
             return SortDocument(emptyDoc);
         }
@@ -220,13 +220,13 @@ using Oproto.Lambda.OpenApi.Attributes;
                 doc.Servers = serverDefinitions;
             }
             doc.ExternalDocs = externalDocs;
-            
+
             // Normalize paths to ensure they start with /
             NormalizePaths(doc);
-            
+
             // Apply tag groups extension
             ApplyTagGroupsExtension(doc, tagGroups);
-            
+
             // Sort for deterministic output
             return SortDocument(doc);
         }
@@ -1047,11 +1047,11 @@ using Oproto.Lambda.OpenApi.Attributes;
             return false;
 
         var containingNamespace = typeSymbol.ContainingNamespace?.ToDisplayString() ?? "";
-        
+
         // Check namespace - AWS Lambda types are in Amazon.Lambda.* namespaces
         if (containingNamespace.StartsWith("Amazon.Lambda.", StringComparison.Ordinal))
             return true;
-        
+
         // Check common AWS Lambda type names for cases where namespace might not be fully resolved
         var awsTypeNames = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -1066,7 +1066,7 @@ using Oproto.Lambda.OpenApi.Attributes;
             "ApplicationLoadBalancerRequest",
             "ApplicationLoadBalancerResponse"
         };
-        
+
         return awsTypeNames.Contains(typeSymbol.Name);
     }
 
@@ -1078,13 +1078,13 @@ using Oproto.Lambda.OpenApi.Attributes;
     private static List<string> ExtractPathParametersFromTemplate(string routeTemplate)
     {
         var parameters = new List<string>();
-        
+
         if (string.IsNullOrEmpty(routeTemplate))
             return parameters;
-            
+
         var regex = new Regex(@"\{([^}]+)\}");
         var matches = regex.Matches(routeTemplate);
-        
+
         foreach (Match match in matches)
         {
             var paramName = match.Groups[1].Value;
@@ -1094,7 +1094,7 @@ using Oproto.Lambda.OpenApi.Attributes;
                 paramName = paramName.Substring(0, colonIndex);
             parameters.Add(paramName);
         }
-        
+
         return parameters;
     }
 
@@ -1112,32 +1112,32 @@ using Oproto.Lambda.OpenApi.Attributes;
     {
         var templateParams = ExtractPathParametersFromTemplate(routeTemplate);
         var result = new List<OpenApiParameter>(existingParameters);
-        
+
         foreach (var templateParam in templateParams)
         {
             // Check if already defined in existing parameters
-            if (result.Any(p => string.Equals(p.Name, templateParam, StringComparison.OrdinalIgnoreCase) && 
+            if (result.Any(p => string.Equals(p.Name, templateParam, StringComparison.OrdinalIgnoreCase) &&
                                p.In == ParameterLocation.Path))
                 continue;
-                
+
             // Check if there's a method parameter with this name (case-insensitive)
             var methodParam = methodParameters.FirstOrDefault(
                 p => string.Equals(p.Name, templateParam, StringComparison.OrdinalIgnoreCase));
-            
+
             // Create parameter definition
             var param = new OpenApiParameter
             {
                 Name = templateParam,
                 In = ParameterLocation.Path,
                 Required = true, // Path parameters are always required per OpenAPI spec
-                Schema = methodParam != null 
-                    ? CreateSchema(methodParam.TypeSymbol) 
+                Schema = methodParam != null
+                    ? CreateSchema(methodParam.TypeSymbol)
                     : new OpenApiSchema { Type = "string" }
             };
-            
+
             result.Add(param);
         }
-        
+
         return result;
     }
 
@@ -1346,13 +1346,13 @@ using Oproto.Lambda.OpenApi.Attributes;
             operation.Summary = GetMethodSummary(endpoint);
             operation.Description = GetMethodDescription(endpoint);
             operation.Parameters = CreateParameters(endpoint.Parameters);
-            
+
             // Ensure all path parameters from the route template are defined
             operation.Parameters = EnsurePathParametersDefined(
-                endpoint.Route, 
-                endpoint.Parameters, 
+                endpoint.Route,
+                endpoint.Parameters,
                 operation.Parameters);
-            
+
             operation.Responses = CreateResponses(endpoint);
             operation.Tags = CreateTags(endpoint);
 

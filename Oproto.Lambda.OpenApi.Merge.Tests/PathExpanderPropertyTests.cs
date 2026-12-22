@@ -91,10 +91,10 @@ public class PathExpanderPropertyTests
 
                 // Property: expanded path should start with home directory
                 var startsWithHome = result.StartsWith(home);
-                
+
                 // Property: expanded path should be absolute
                 var isAbsolute = Path.IsPathRooted(result);
-                
+
                 // Property: expanded path should not contain tilde
                 var noTilde = !result.Contains("~");
 

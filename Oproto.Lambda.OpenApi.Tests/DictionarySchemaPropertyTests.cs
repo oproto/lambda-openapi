@@ -97,7 +97,7 @@ public class DictionarySchemaPropertyTests
             "IDictionary<string, {0}>",
             "IReadOnlyDictionary<string, {0}>"
         );
-        
+
         var valueTypeGen = Gen.Elements("string", "int", "bool", "decimal");
         var propertyNameGen = Gen.Elements("Items", "MyData", "Mapping", "Values", "Entries");
 
@@ -109,19 +109,19 @@ public class DictionarySchemaPropertyTests
             {
                 var dictionaryType = string.Format(dictionaryTypeTemplate, valueType);
                 var source = GenerateClassSource(dictionaryType, propertyName);
-                
+
                 try
                 {
                     var schema = GenerateSchemaFromSource(source, "TestClass");
-                    
+
                     // Debug: list all properties
                     var allProps = string.Join(", ", schema.Properties.Keys);
-                    
+
                     if (!schema.Properties.ContainsKey(propertyName))
                         return false.Label($"Property '{propertyName}' not found in schema. Available: [{allProps}]");
 
                     var propSchema = schema.Properties[propertyName];
-                    
+
                     // Verify type is "object"
                     var hasCorrectType = propSchema.Type == "object";
 
@@ -158,7 +158,7 @@ public class DictionarySchemaPropertyTests
             "IDictionary<string, decimal>",
             "IReadOnlyDictionary<string, DateTime>"
         );
-        
+
         var propertyNameGen = Gen.Elements("Map", "Dict", "Lookup", "Index", "Cache");
 
         return Prop.ForAll(
@@ -167,11 +167,11 @@ public class DictionarySchemaPropertyTests
             (dictionaryType, propertyName) =>
             {
                 var source = GenerateClassSource(dictionaryType, propertyName);
-                
+
                 try
                 {
                     var schema = GenerateSchemaFromSource(source, "TestClass");
-                    
+
                     if (!schema.Properties.ContainsKey(propertyName))
                         return false.Label($"Property '{propertyName}' not found in schema");
 
@@ -231,11 +231,11 @@ public class DictionarySchemaPropertyTests
                 var (csharpType, expectedOpenApiType, expectedFormat) = typeInfo;
                 var dictionaryType = $"Dictionary<string, {csharpType}>";
                 var source = GenerateClassSource(dictionaryType, propertyName);
-                
+
                 try
                 {
                     var schema = GenerateSchemaFromSource(source, "TestClass");
-                    
+
                     if (!schema.Properties.ContainsKey(propertyName))
                         return false.Label($"Property '{propertyName}' not found in schema");
 
@@ -249,7 +249,7 @@ public class DictionarySchemaPropertyTests
                     var hasCorrectType = additionalProps.Type == expectedOpenApiType;
 
                     // Verify format matches (if expected)
-                    var hasCorrectFormat = expectedFormat == null 
+                    var hasCorrectFormat = expectedFormat == null
                         ? string.IsNullOrEmpty(additionalProps.Format)
                         : additionalProps.Format == expectedFormat;
 
@@ -284,11 +284,11 @@ public class DictionarySchemaPropertyTests
             (complexTypeName, propertyName) =>
             {
                 var source = GenerateComplexDictionarySource(complexTypeName, propertyName);
-                
+
                 try
                 {
                     var schema = GenerateSchemaFromSource(source, "TestClass");
-                    
+
                     if (!schema.Properties.ContainsKey(propertyName))
                         return false.Label($"Property '{propertyName}' not found in schema");
 
@@ -302,7 +302,7 @@ public class DictionarySchemaPropertyTests
 
                     // Verify additionalProperties is either an object type or has a $ref
                     var additionalProps = propSchema.AdditionalProperties;
-                    var hasComplexValueSchema = additionalProps != null && 
+                    var hasComplexValueSchema = additionalProps != null &&
                         (additionalProps.Type == "object" || additionalProps.Reference != null);
 
                     return (hasObjectType && hasAdditionalProperties && hasComplexValueSchema)
@@ -336,11 +336,11 @@ public class DictionarySchemaPropertyTests
             (valueType, propertyName) =>
             {
                 var source = GenerateNullableDictionarySource(valueType, propertyName);
-                
+
                 try
                 {
                     var schema = GenerateSchemaFromSource(source, "TestClass");
-                    
+
                     if (!schema.Properties.ContainsKey(propertyName))
                         return false.Label($"Property '{propertyName}' not found in schema");
 

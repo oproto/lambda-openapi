@@ -33,7 +33,7 @@ public class SchemaDeduplicatorPropertyTests
                    select new OpenApiSchema
                    {
                        Type = type,
-                       Format = type == "string" ? (format == "int32" || format == "int64" || format == "float" || format == "double" ? null : format) : 
+                       Format = type == "string" ? (format == "int32" || format == "int64" || format == "float" || format == "double" ? null : format) :
                                 type == "integer" ? Gen.Elements<string?>(null, "int32", "int64").Sample(1, 1).Head :
                                 type == "number" ? Gen.Elements<string?>(null, "float", "double").Sample(1, 1).Head : null,
                        Description = description,

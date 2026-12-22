@@ -41,7 +41,7 @@ public class AwsTypeExclusionPropertyTests
                 var schemas = ExtractComponentSchemas(source);
 
                 // AWS types should NOT appear in components/schemas
-                var hasAwsType = schemas.Any(s => 
+                var hasAwsType = schemas.Any(s =>
                     s.Contains("APIGateway", StringComparison.OrdinalIgnoreCase) ||
                     s.Contains("LambdaContext", StringComparison.OrdinalIgnoreCase));
 
@@ -76,7 +76,7 @@ public class AwsTypeExclusionPropertyTests
                 var parameters = ExtractOperationParameters(source);
 
                 // AWS type parameters should NOT appear in operation parameters
-                var hasAwsParam = parameters.Any(p => 
+                var hasAwsParam = parameters.Any(p =>
                     p.Contains("request", StringComparison.OrdinalIgnoreCase) ||
                     p.Contains("context", StringComparison.OrdinalIgnoreCase));
 

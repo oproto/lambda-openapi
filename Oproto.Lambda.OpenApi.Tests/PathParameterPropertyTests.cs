@@ -26,7 +26,7 @@ public class PathParameterPropertyTests
         // Generate 1-3 path parameter names
         var paramNameGen = Gen.Elements("id", "companyId", "locationId", "userId", "orderId", "productId", "categoryId");
         var paramCountGen = Gen.Choose(1, 3);
-        
+
         var pathParamsGen = paramCountGen.SelectMany(count =>
             Gen.ListOf(count, paramNameGen)
                 .Select(names => names.Distinct().ToList()));
@@ -42,8 +42,8 @@ public class PathParameterPropertyTests
                 var extractedParams = ExtractPathParameters(source);
 
                 // All path parameters from template should be defined
-                var allParamsDefined = pathParams.All(p => 
-                    extractedParams.Any(ep => 
+                var allParamsDefined = pathParams.All(p =>
+                    extractedParams.Any(ep =>
                         string.Equals(ep.Name, p, StringComparison.OrdinalIgnoreCase)));
 
                 // All defined path parameters should have in: path
@@ -88,7 +88,7 @@ public class PathParameterPropertyTests
                 var source = GenerateSourceWithTypedPathParam(paramName, hasMethodParam, paramType);
                 var extractedParams = ExtractPathParameters(source);
 
-                var pathParam = extractedParams.FirstOrDefault(p => 
+                var pathParam = extractedParams.FirstOrDefault(p =>
                     string.Equals(p.Name, paramName, StringComparison.OrdinalIgnoreCase));
 
                 if (pathParam == null)
@@ -129,15 +129,15 @@ public class PathParameterPropertyTests
             constraintGen.ToArbitrary(),
             (paramName, constraint) =>
             {
-                var routeParam = string.IsNullOrEmpty(constraint) 
-                    ? $"{{{paramName}}}" 
+                var routeParam = string.IsNullOrEmpty(constraint)
+                    ? $"{{{paramName}}}"
                     : $"{{{paramName}:{constraint}}}";
-                    
+
                 var source = GenerateSourceWithRoute($"/items/{routeParam}");
                 var extractedParams = ExtractPathParameters(source);
 
                 // The parameter should be extracted with just the name (constraint stripped)
-                var hasParam = extractedParams.Any(p => 
+                var hasParam = extractedParams.Any(p =>
                     string.Equals(p.Name, paramName, StringComparison.OrdinalIgnoreCase));
 
                 return hasParam
@@ -166,8 +166,8 @@ public class TestFunctions
     private string GenerateSourceWithTypedPathParam(string paramName, bool hasMethodParam, string paramType)
     {
         var route = $"/items/{{{paramName}}}";
-        var methodParam = hasMethodParam 
-            ? $"[FromRoute] {paramType} {paramName}" 
+        var methodParam = hasMethodParam
+            ? $"[FromRoute] {paramType} {paramName}"
             : "";
 
         return $@"
@@ -237,11 +237,11 @@ public class TestFunctions
                         {
                             foreach (var param in paramsArray.EnumerateArray())
                             {
-                                var name = param.TryGetProperty("name", out var nameProp) 
+                                var name = param.TryGetProperty("name", out var nameProp)
                                     ? nameProp.GetString() : null;
-                                var inValue = param.TryGetProperty("in", out var inProp) 
+                                var inValue = param.TryGetProperty("in", out var inProp)
                                     ? inProp.GetString() : null;
-                                var required = param.TryGetProperty("required", out var reqProp) 
+                                var required = param.TryGetProperty("required", out var reqProp)
                                     && reqProp.GetBoolean();
                                 var type = "string";
                                 if (param.TryGetProperty("schema", out var schema) &&

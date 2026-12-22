@@ -94,7 +94,7 @@ public class PathExpanderTests
     {
         var result = PathExpander.ExpandPath("~/subdir/nested/file.txt");
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        
+
         Assert.StartsWith(home, result);
         Assert.Contains("subdir", result);
         Assert.Contains("file.txt", result);

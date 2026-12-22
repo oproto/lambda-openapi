@@ -216,7 +216,7 @@ public class MergeCommand : Command
         }
 
         var json = await File.ReadAllTextAsync(configFile.FullName);
-        
+
         var config = JsonSerializer.Deserialize<MergeConfiguration>(json);
         if (config == null)
         {
@@ -233,10 +233,10 @@ public class MergeCommand : Command
             {
                 Console.WriteLine("  Auto-discover mode enabled, scanning for JSON files...");
             }
-            
+
             var discoveredSources = DiscoverSourceFiles(configDir, config, verbose);
             config.Sources = discoveredSources;
-            
+
             if (config.Sources.Count == 0)
             {
                 throw new ConfigurationException("No source files found in auto-discover mode.");
@@ -252,7 +252,7 @@ public class MergeCommand : Command
             {
                 // First expand tilde paths
                 source.Path = PathExpander.ExpandPath(source.Path);
-                
+
                 // Then resolve relative paths
                 if (!Path.IsPathRooted(source.Path))
                 {
@@ -263,7 +263,7 @@ public class MergeCommand : Command
 
         // Expand tilde in output path
         config.Output = PathExpander.ExpandPath(config.Output);
-        
+
         if (!Path.IsPathRooted(config.Output))
         {
             config.Output = Path.GetFullPath(Path.Combine(configDir, config.Output));
@@ -293,14 +293,14 @@ public class MergeCommand : Command
     {
         var sources = new List<SourceConfiguration>();
         var outputFileName = Path.GetFileName(config.Output);
-        
+
         // Get all JSON files in the directory
         var jsonFiles = Directory.GetFiles(directory, "*.json", SearchOption.TopDirectoryOnly);
-        
+
         foreach (var filePath in jsonFiles)
         {
             var fileName = Path.GetFileName(filePath);
-            
+
             // Skip config.json
             if (fileName.Equals("config.json", StringComparison.OrdinalIgnoreCase))
             {
@@ -310,7 +310,7 @@ public class MergeCommand : Command
                 }
                 continue;
             }
-            
+
             // Skip output file
             if (fileName.Equals(outputFileName, StringComparison.OrdinalIgnoreCase))
             {
@@ -320,7 +320,7 @@ public class MergeCommand : Command
                 }
                 continue;
             }
-            
+
             // Check exclude patterns
             if (MatchesExcludePattern(fileName, config.ExcludePatterns))
             {
@@ -330,22 +330,22 @@ public class MergeCommand : Command
                 }
                 continue;
             }
-            
+
             if (verbose)
             {
                 Console.WriteLine($"    Discovered: {fileName}");
             }
-            
+
             sources.Add(new SourceConfiguration
             {
                 Path = filePath,
                 Name = Path.GetFileNameWithoutExtension(fileName)
             });
         }
-        
+
         // Sort sources by name for deterministic ordering
         sources.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.Ordinal));
-        
+
         return sources;
     }
 
@@ -375,7 +375,7 @@ public class MergeCommand : Command
         var regexPattern = "^" + Regex.Escape(pattern)
             .Replace("\\*", ".*")
             .Replace("\\?", ".") + "$";
-        
+
         return Regex.IsMatch(fileName, regexPattern, RegexOptions.IgnoreCase);
     }
 
@@ -454,7 +454,7 @@ public class MergeCommand : Command
     {
         // Expand tilde in path
         var expandedPath = PathExpander.ExpandPath(path);
-        
+
         if (!File.Exists(expandedPath))
         {
             var errorMessage = $"Source file not found: {path}";
@@ -489,21 +489,21 @@ public class MergeCommand : Command
     {
         // Expand tilde in output path
         var expandedPath = PathExpander.ExpandPath(outputPath);
-        
+
         // Validate the merged document before writing
         var errors = document.Validate(Microsoft.OpenApi.Validations.ValidationRuleSet.GetDefaultRuleSet());
         var errorList = errors.ToList();
-        
+
         if (errorList.Count > 0)
         {
             var errorMessages = errorList.Select(e => $"  - {e.Message} (at {e.Pointer})");
             var errorText = string.Join(Environment.NewLine, errorMessages);
-            
+
             if (verbose)
             {
                 Console.Error.WriteLine($"Validation issues found:{Environment.NewLine}{errorText}");
             }
-            
+
             throw new OpenApiValidationException($"Merged specification validation failed:{Environment.NewLine}{errorText}");
         }
 
@@ -515,7 +515,7 @@ public class MergeCommand : Command
         }
 
         var json = document.SerializeAsJson(OpenApiSpecVersion.OpenApi3_0);
-        
+
         // Check if file exists and content matches (skip-unchanged feature)
         if (!force && File.Exists(expandedPath))
         {

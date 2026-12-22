@@ -191,7 +191,7 @@ This implementation plan creates the OpenAPI merge tool in two packages: a core 
     - List new packages
     - _Requirements: 10.3_
 
-- [ ] 12. Final checkpoint
+- [x] 12. Final checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

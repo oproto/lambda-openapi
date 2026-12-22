@@ -1,0 +1,60 @@
+name: macOS (non-blocking)
+
+# Build and test on macOS, separate from build.yml and test.yml.
+# Hosted macOS runners were often not acquired at all ("The job was not acquired by Runner of type hosted
+# even after multiple attempts"), which cancelled every Build and Tests run. Here a missing runner only marks
+# this workflow. It is not part of PR Validation, Failure Notification does not watch it, and it should not be
+# made a required status check while that keeps happening.
+
+on:
+  push:
+    branches: [ main, develop, 'release/**', 'hotfix/**' ]
+  pull_request:
+    branches: [ main, develop, 'release/**', 'hotfix/**' ]
+  workflow_dispatch:
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  macos:
+    name: Build and test (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
+            8.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --configuration Release --no-restore /maxcpucount:1
+
+      - name: Run tests
+        run: dotnet test Oproto.Lambda.OpenApi.sln --configuration Release --no-build --blame-hang-timeout 10m --blame-hang-dump-type none

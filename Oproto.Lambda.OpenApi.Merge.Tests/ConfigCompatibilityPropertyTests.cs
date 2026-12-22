@@ -54,7 +54,7 @@ public class ConfigCompatibilityPropertyTests
         public static Gen<string> SourcePathGen()
         {
             return Gen.Elements(
-                "./api1.json", "./api2.json", "./users-service.json", 
+                "./api1.json", "./api2.json", "./users-service.json",
                 "./orders-service.json", "./products.json", "service.json");
         }
 
@@ -85,14 +85,14 @@ public class ConfigCompatibilityPropertyTests
         public static Gen<string> OutputGen()
         {
             return Gen.Elements(
-                "merged-openapi.json", "output.json", "api.json", 
+                "merged-openapi.json", "output.json", "api.json",
                 "merged.json", "combined-api.json", "openapi.json");
         }
 
         public static Gen<string> ExcludePatternGen()
         {
             return Gen.Elements(
-                "*-draft.json", "*.backup.json", "temp-*.json", 
+                "*-draft.json", "*.backup.json", "temp-*.json",
                 "*-old.json", "*.bak", "draft/*.json");
         }
 
@@ -144,8 +144,8 @@ public class ConfigCompatibilityPropertyTests
                    from sources in Gen.ListOf(sourceCount, SourceConfigGen())
                    from output in OutputGen()
                    from schemaConflict in Gen.Elements(
-                       SchemaConflictStrategy.Rename, 
-                       SchemaConflictStrategy.FirstWins, 
+                       SchemaConflictStrategy.Rename,
+                       SchemaConflictStrategy.FirstWins,
                        SchemaConflictStrategy.Fail)
                    from autoDiscover in Gen.Elements(true, false)
                    from excludePatternCount in Gen.Choose(0, 3)
@@ -175,8 +175,8 @@ public class ConfigCompatibilityPropertyTests
                    from sources in Gen.ListOf(sourceCount, SourceConfigGen())
                    from output in OutputGen()
                    from schemaConflict in Gen.Elements(
-                       SchemaConflictStrategy.Rename, 
-                       SchemaConflictStrategy.FirstWins, 
+                       SchemaConflictStrategy.Rename,
+                       SchemaConflictStrategy.FirstWins,
                        SchemaConflictStrategy.Fail)
                    select new MergeConfiguration
                    {
@@ -205,7 +205,7 @@ public class ConfigCompatibilityPropertyTests
             {
                 // Serialize to JSON
                 var json = JsonSerializer.Serialize(config);
-                
+
                 // Deserialize back
                 var deserialized = JsonSerializer.Deserialize<MergeConfiguration>(json);
 
@@ -215,14 +215,14 @@ public class ConfigCompatibilityPropertyTests
                     && deserialized.Info.Description == config.Info.Description;
 
                 var serversPreserved = deserialized.Servers.Count == config.Servers.Count
-                    && deserialized.Servers.Zip(config.Servers, (d, c) => 
+                    && deserialized.Servers.Zip(config.Servers, (d, c) =>
                         d.Url == c.Url && d.Description == c.Description).All(x => x);
 
                 var sourcesPreserved = deserialized.Sources.Count == config.Sources.Count
                     && deserialized.Sources.Zip(config.Sources, (d, c) =>
-                        d.Path == c.Path 
-                        && d.PathPrefix == c.PathPrefix 
-                        && d.OperationIdPrefix == c.OperationIdPrefix 
+                        d.Path == c.Path
+                        && d.PathPrefix == c.PathPrefix
+                        && d.OperationIdPrefix == c.OperationIdPrefix
                         && d.Name == c.Name).All(x => x);
 
                 var outputPreserved = deserialized.Output == config.Output;
@@ -256,17 +256,17 @@ public class ConfigCompatibilityPropertyTests
             {
                 // Serialize to JSON (will include autoDiscover: false and excludePatterns: [])
                 var json = JsonSerializer.Serialize(config);
-                
+
                 // Simulate legacy JSON by removing the new properties
                 var jsonDoc = System.Text.Json.JsonDocument.Parse(json);
                 var legacyJson = CreateLegacyJson(jsonDoc);
-                
+
                 // Deserialize the legacy JSON
                 var deserialized = JsonSerializer.Deserialize<MergeConfiguration>(legacyJson);
 
                 // Verify defaults are applied
                 var autoDiscoverDefault = deserialized!.AutoDiscover == false;
-                var excludePatternsDefault = deserialized.ExcludePatterns != null 
+                var excludePatternsDefault = deserialized.ExcludePatterns != null
                     && deserialized.ExcludePatterns.Count == 0;
 
                 // Verify original properties are preserved
@@ -319,7 +319,7 @@ public class ConfigCompatibilityPropertyTests
                 // Skip the new properties to simulate legacy JSON
                 if (property.Name == "autoDiscover" || property.Name == "excludePatterns")
                     continue;
-                
+
                 property.WriteTo(writer);
             }
             writer.WriteEndObject();

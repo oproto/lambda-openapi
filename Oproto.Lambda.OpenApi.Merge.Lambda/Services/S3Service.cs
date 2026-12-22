@@ -86,7 +86,7 @@ public class S3Service : IS3Service
         _logger.LogDebug("Writing JSON to s3://{Bucket}/{Key}", bucket, key);
 
         var json = JsonSerializer.Serialize(content, JsonOptions);
-        
+
         var request = new PutObjectRequest
         {
             BucketName = bucket,

@@ -275,10 +275,10 @@ public class ExtractOpenApiSpecTask : Task
             // 1. Same assembly exists in multiple directories (output + runtime)
             // 2. Different SDK version (e.g., .NET 10) builds a different target (e.g., .NET 8)
             var assemblyPathsByName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            
+
             // Add the target assembly first
             assemblyPathsByName[Path.GetFileName(AssemblyPath)] = AssemblyPath;
-            
+
             // Add assemblies from output directory - these should match the target framework
             if (assemblyDir != null)
             {
@@ -295,7 +295,7 @@ public class ExtractOpenApiSpecTask : Task
             // Try to find the target framework's reference assemblies from the SDK packs
             // This is more reliable than using the running runtime when SDK version differs from target
             var referenceAssembliesAdded = TryAddReferenceAssemblies(assemblyPathsByName);
-            
+
             // Only fall back to running runtime assemblies if we couldn't find reference assemblies
             // and the output directory doesn't have core assemblies (e.g., System.Private.CoreLib)
             if (!referenceAssembliesAdded && !assemblyPathsByName.ContainsKey("System.Private.CoreLib.dll"))
@@ -304,7 +304,7 @@ public class ExtractOpenApiSpecTask : Task
                 var coreDir = Path.GetDirectoryName(coreAssemblyPath);
                 if (coreDir != null)
                 {
-                    Log.LogMessage(MessageImportance.Low, 
+                    Log.LogMessage(MessageImportance.Low,
                         $"Adding runtime assemblies from: {coreDir}");
                     foreach (var dll in Directory.GetFiles(coreDir, "*.dll"))
                     {
@@ -405,7 +405,7 @@ public class ExtractOpenApiSpecTask : Task
                 var refDir = Path.Combine(versionDir.Path, "ref", tfmDir);
                 if (Directory.Exists(refDir))
                 {
-                    Log.LogMessage(MessageImportance.Low, 
+                    Log.LogMessage(MessageImportance.Low,
                         $"Adding reference assemblies from: {refDir}");
                     foreach (var dll in Directory.GetFiles(refDir, "*.dll"))
                     {
@@ -423,7 +423,7 @@ public class ExtractOpenApiSpecTask : Task
         }
         catch (Exception ex)
         {
-            Log.LogMessage(MessageImportance.Low, 
+            Log.LogMessage(MessageImportance.Low,
                 $"Could not locate reference assemblies: {ex.Message}");
             return false;
         }

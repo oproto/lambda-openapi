@@ -147,7 +147,7 @@ public class PathMerger
         if (!string.IsNullOrEmpty(operation.OperationId))
         {
             var finalOperationId = ApplyOperationIdPrefix(operation.OperationId, sourceConfig.OperationIdPrefix);
-            
+
             // Check for operationId conflict
             if (_operationIds.Contains(finalOperationId))
             {
@@ -160,7 +160,7 @@ public class PathMerger
             {
                 _operationIds.Add(finalOperationId);
             }
-            
+
             cloned.OperationId = finalOperationId;
         }
 

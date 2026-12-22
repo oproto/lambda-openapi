@@ -34,7 +34,7 @@ public static class StateMachineDefinitionLoader
     {
         var assembly = Assembly.GetExecutingAssembly();
         using var stream = assembly.GetManifestResourceStream(StateMachineResourceName);
-        
+
         if (stream == null)
         {
             throw new InvalidOperationException(
@@ -49,7 +49,7 @@ public static class StateMachineDefinitionLoader
     private static string ApplySubstitutions(string definition, IDictionary<string, string> substitutions)
     {
         var result = definition;
-        
+
         foreach (var (key, value) in substitutions)
         {
             // Replace ${Key} with the value

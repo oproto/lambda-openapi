@@ -46,7 +46,7 @@ public class PathMergerPropertyTests
 
         public static Gen<string> OperationIdGen()
         {
-            return Gen.Elements("getUsers", "createUser", "updateUser", "deleteUser", 
+            return Gen.Elements("getUsers", "createUser", "updateUser", "deleteUser",
                                "getProducts", "createProduct", "listOrders", "getOrder");
         }
 
@@ -513,7 +513,7 @@ public class ReferenceRewritingPropertyTests
                 // Property: reference should be rewritten to the new name
                 var refIsNotNull = mergedSchema.Reference != null;
                 var refIdMatches = mergedSchema.Reference?.Id == renamedRef;
-                
+
                 return refIsNotNull
                     .Label("Schema reference should not be null")
                     .And(refIdMatches)
@@ -590,7 +590,7 @@ public class ReferenceRewritingPropertyTests
                 // Property: reference should remain unchanged
                 var refIsNotNull = mergedSchema.Reference != null;
                 var refIdMatches = mergedSchema.Reference?.Id == schemaName;
-                
+
                 return refIsNotNull
                     .Label("Schema reference should not be null")
                     .And(refIdMatches)
@@ -668,7 +668,7 @@ public class ReferenceRewritingPropertyTests
                 // Property: request body reference should be rewritten
                 var refIsNotNull = mergedSchema.Reference != null;
                 var refIdMatches = mergedSchema.Reference?.Id == renamedRef;
-                
+
                 return refIsNotNull
                     .Label("Schema reference should not be null")
                     .And(refIdMatches)
@@ -755,7 +755,7 @@ public class ReferenceRewritingPropertyTests
                 var itemsNotNull = mergedSchema.Items != null;
                 var itemsRefNotNull = mergedSchema.Items?.Reference != null;
                 var itemsRefIdMatches = mergedSchema.Items?.Reference?.Id == renamedRef;
-                
+
                 return itemsNotNull
                     .Label("Array items should not be null")
                     .And(itemsRefNotNull)
@@ -854,7 +854,7 @@ public class ReferenceRewritingPropertyTests
                 var allOfNotEmpty = mergedSchema.AllOf != null && mergedSchema.AllOf.Count > 0;
                 var allOfRefNotNull = mergedSchema.AllOf?[0]?.Reference != null;
                 var allOfRefIdMatches = mergedSchema.AllOf?[0]?.Reference?.Id == renamedRef;
-                
+
                 return allOfNotEmpty
                     .Label("AllOf should not be null or empty")
                     .And(allOfRefNotNull)

@@ -85,7 +85,7 @@ public class ConfigLoader : IConfigLoader
 
         // Find the last slash to separate the filename from the path
         var lastSlashIndex = key.LastIndexOf('/');
-        
+
         if (lastSlashIndex < 0)
         {
             // No slash found - file is at root level, no prefix

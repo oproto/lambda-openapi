@@ -19,7 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS runs in macos.yml, outside this workflow: hosted macOS runners were often not acquired
+        # ("The job was not acquired by Runner of type hosted even after multiple attempts"), which
+        # cancelled every Tests run. Keeping macOS separate keeps this workflow's result to Linux and Windows.
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Checkout code

@@ -470,8 +470,8 @@ public class DeterministicOutputPropertyTests
         }
 
         private static OpenApiDocument CreateComprehensiveDocument(
-            List<string> paths, 
-            List<string> schemaNames, 
+            List<string> paths,
+            List<string> schemaNames,
             List<string> tagNames,
             List<string> propertyNames)
         {
@@ -823,7 +823,7 @@ public class DeterministicOutputPropertyTests
                 // Deserialize and re-serialize
                 var reader = new OpenApiStringReader();
                 var parsedDoc = reader.Read(firstJson, out var diagnostic);
-                
+
                 // Sort again and serialize
                 var reSortedDoc = OpenApiDocumentSorter.Sort(parsedDoc);
                 var secondJson = reSortedDoc.SerializeAsJson(OpenApiSpecVersion.OpenApi3_0);
