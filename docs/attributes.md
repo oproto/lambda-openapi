@@ -1046,11 +1046,14 @@ A `[FromQuery]` parameter is also required without this property when it is a no
 ```csharp
 [LambdaFunction]
 [RestApi(LambdaHttpMethod.Get, "/orders")]
-public Task<OrderList> GetOrders(
+public Task<IEnumerable<Order>> GetOrders(
     [FromQuery, OpenApiSchema(Required = true)] string companyId,  // required: true
     [FromQuery] int limit,                                         // required: true (non-nullable value type)
     [FromQuery] int? offset,                                       // optional
     [FromQuery] int pageSize = 50)                                 // optional
+{
+    // Implementation
+}
 ```
 
 ### When to Use

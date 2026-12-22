@@ -60,3 +60,6 @@ nunit-*.xml
 # Example project generated files
 Oproto.Lambda.OpenApi.Examples/openapi.json
 Oproto.Lambda.OpenApi.Examples/serverless.template
+
+# docs-validate run results
+tools/docs-validate/out/
