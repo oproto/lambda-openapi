@@ -56,5 +56,24 @@ jobs:
       - name: Build solution
         run: dotnet build --configuration Release --no-restore /maxcpucount:1
 
+      # One test project and target framework at a time, as in test.yml. A bare `dotnet test` on the solution
+      # ran all six test hosts at once, and on the macOS runner the generator tests' host crashed.
       - name: Run tests
-        run: dotnet test Oproto.Lambda.OpenApi.sln --configuration Release --no-build --blame-hang-timeout 10m --blame-hang-dump-type none
+        shell: bash
+        run: |
+          failed=0
+          projects=$(dotnet sln Oproto.Lambda.OpenApi.sln list | grep -E 'Tests\.csproj$') || true
+          if [ -z "$projects" ]; then
+            echo "::error::No test projects found in the solution"
+            exit 1
+          fi
+          for proj in $projects; do
+            name=$(basename "$proj" .csproj)
+            for tfm in net10.0 net8.0; do
+              echo "::group::$name ($tfm)"
+              dotnet test "$proj" --configuration Release --framework "$tfm" --no-build \
+                --blame-hang-timeout 10m --blame-hang-dump-type none || failed=1
+              echo "::endgroup::"
+            done
+          done
+          exit $failed
