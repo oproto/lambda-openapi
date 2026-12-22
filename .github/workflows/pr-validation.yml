@@ -22,6 +22,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Test release notes extraction (takes about a second)
+        run: sh scripts/test-release-notes-extraction.sh
+
+      - name: Test release package dependency check (takes about a second)
+        run: sh scripts/test-package-dependency-check.sh
+
       - name: Check changelog status (informational)
         run: |
           git fetch origin "${{ github.base_ref }}"
