@@ -46,7 +46,7 @@ jobs:
         run: dotnet restore
 
       - name: Build solution
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build --configuration Release --no-restore /maxcpucount:1
 
       - name: Pack (validation only)
         if: matrix.os == 'ubuntu-latest'
