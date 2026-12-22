@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Patterns that the documentation corrected away from. Applied to fenced code only. Exempt: fences flagged skip, lines containing the cross mark, and docs/DOCUMENTATION_CHANGELOG.md (it quotes old patterns by design). Regexes are .NET, Multiline, matched against the whole fence so a pattern may span lines. Evidence points at the documentation changelog entry or steering section that records the correction.",
+  "rules": [
+    {
+      "id": "old-package-namespace",
+      "regex": "\\bOproto\\.OpenApi\\b",
+      "description": "The project was renamed from Oproto.OpenApi to Oproto.Lambda.OpenApi. The old package and namespace names no longer exist.",
+      "evidence": ".kiro/specs/rebranding-restructure/requirements.md (Requirement 1, Project Renaming)",
+      "replacement": "Oproto.Lambda.OpenApi"
+    }
+  ]
+}

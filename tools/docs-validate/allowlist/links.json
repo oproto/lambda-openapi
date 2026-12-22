@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "links",
+  "entries": [
+    {
+      "key": "docs/attributes.md|docs/attributes.md#openapischemattribute",
+      "line": 26,
+      "detail": "Cannot find fragment"
+    },
+    {
+      "key": "docs/attributes.md|docs/attributes.md#openapiservattribute",
+      "line": 10,
+      "detail": "Cannot find fragment"
+    }
+  ]
+}

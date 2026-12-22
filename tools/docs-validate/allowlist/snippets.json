@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "snippets",
+  "entries": [
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|104e4edf5fda",
+      "line": 167,
+      "detail": "CS7014: Attributes are not valid in this context."
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|158d3ec874e6",
+      "line": 208,
+      "detail": "CS0234: The type or namespace name 'Serialization' does not exist in the namespace 'Amazon.Lambda' (are you missing an assembly reference?)"
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|382b3379aa72",
+      "line": 150,
+      "detail": "CS7014: Attributes are not valid in this context."
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|4922ca95855e",
+      "line": 123,
+      "detail": "CS7014: Attributes are not valid in this context."
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|6a13dec11cb1",
+      "line": 112,
+      "detail": "CS0579: Duplicate 'OpenApiExampleConfig' attribute"
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|6b182e6e8d6c",
+      "line": 29,
+      "detail": "CS0246: The type or namespace name 'Item' could not be found (are you missing a using directive or an assembly reference?)"
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|8305da1ac6bb",
+      "line": 158,
+      "detail": "CS7014: Attributes are not valid in this context."
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|9ec34fde3386",
+      "line": 132,
+      "detail": "CS7014: Attributes are not valid in this context."
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|c46628c29e16",
+      "line": 143,
+      "detail": "CS7014: Attributes are not valid in this context."
+    },
+    {
+      "key": ".kiro/steering/oproto-lambda-openapi.md|e2eb2947c1dc",
+      "line": 137,
+      "detail": "CS7014: Attributes are not valid in this context."
+    },
+    {
+      "key": "README.md|ee9c4231623d",
+      "line": 42,
+      "detail": "CS0026: Keyword 'this' is not valid in a static property, static method, or static field initializer"
+    },
+    {
+      "key": "README.md|f13fff6b2fff",
+      "line": 105,
+      "detail": "CS1729: 'OpenApiOperationAttribute' does not contain a constructor that takes 2 arguments"
+    },
+    {
+      "key": "docs/attributes.md|01a6497f50a6",
+      "line": 517,
+      "detail": "CS0246: The type or namespace name 'PagedResult<>' could not be found (are you missing a using directive or an assembly reference?)"
+    },
+    {
+      "key": "docs/attributes.md|05b44971c397",
+      "line": 818,
+      "detail": "CS0246: The type or namespace name 'Refund' could not be found (are you missing a using directive or an assembly reference?)"
+    },
+    {
+      "key": "docs/attributes.md|07794fe72d63",
+      "line": 1248,
+      "detail": "CS0579: Duplicate 'OpenApiOutput' attribute"
+    },
+    {
+      "key": "docs/attributes.md|088d0d728009",
+      "line": 441,
+      "detail": "CS0246: The type or namespace name 'TokenResponse' could not be found (are you missing a using directive or an assembly reference?)"
+    },
+    {
+      "key": "docs/attributes.md|4d5780ece1ab",
+      "line": 535,
+      "detail": "CS0117: 'HttpResults' does not contain a definition for 'NoContent'"
+    },
+    {
+      "key": "docs/configuration.md|d402e194a1f3",
+      "line": 326,
+      "detail": "CS0111: Type '__Members' already defines a member called 'GetProducts' with the same parameter types"
+    },
+    {
+      "key": "docs/getting-started.md|15a3c6d5af39",
+      "line": 148,
+      "detail": "CS0106: The modifier 'public' is not valid for this item"
+    },
+    {
+      "key": "docs/getting-started.md|c8a1bb51ab21",
+      "line": 30,
+      "detail": "CS1729: 'OpenApiOperationAttribute' does not contain a constructor that takes 2 arguments"
+    },
+    {
+      "key": "docs/lambda-merge.md|b2064b069ef6",
+      "line": 53,
+      "detail": "CS0246: The type or namespace name 'Construct' could not be found (are you missing a using directive or an assembly reference?)"
+    }
+  ]
+}
