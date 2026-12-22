@@ -80,6 +80,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Required Query Parameters** (#41)
+  - `[FromQuery]` parameters are now marked `required: true` when they are non-nullable value types without a default value, such as `int limit` or `Guid companyId`
+  - New `OpenApiSchema.Required` property marks any `[FromQuery]` parameter, such as a `string`, as required
+  - Existing specs change: previously only path parameters were required
+
+- **Dictionary Properties with ComposeFromProperties** (#40)
+  - Dictionary properties no longer throw while composing request body examples, which silently dropped the whole function class and left `paths` empty
+  - Dictionaries compose to `{ "key": <value example> }`
+  - A function class dropped by a generation failure now reports warning `OPENAPI001` naming the class and the error
+
 - **Path Parameter Generation**
   - Path parameters in route templates (e.g., `{companyId}`) are now automatically defined in the OpenAPI specification
   - Previously, path parameters without corresponding `[FromRoute]` method parameters were missing from the spec

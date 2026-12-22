@@ -1039,6 +1039,19 @@ Provides additional OpenAPI schema information for properties and parameters. Us
 | `ExclusiveMaximum` | `bool` | No | `false` | Whether the maximum value is exclusive. |
 | `MinLength` | `int` | No | `0` | The minimum length for string properties. |
 | `MaxLength` | `int` | No | `0` | The maximum length for string properties. |
+| `Required` | `bool` | No | `false` | Marks a `[FromQuery]` parameter as `required: true`. Has no effect on properties. |
+
+A `[FromQuery]` parameter is also required without this property when it is a non-nullable value type with no default value (`int limit`, `Guid companyId`). Nullable value types, parameters with a default value, and reference types such as `string` stay optional unless `Required = true` is set:
+
+```csharp
+[LambdaFunction]
+[RestApi(LambdaHttpMethod.Get, "/orders")]
+public Task<OrderList> GetOrders(
+    [FromQuery, OpenApiSchema(Required = true)] string companyId,  // required: true
+    [FromQuery] int limit,                                         // required: true (non-nullable value type)
+    [FromQuery] int? offset,                                       // optional
+    [FromQuery] int pageSize = 50)                                 // optional
+```
 
 ### When to Use
 
