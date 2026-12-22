@@ -90,20 +90,28 @@ public class MyStack : Stack
 
 For users who don't use CDK, a standalone CloudFormation template is available.
 
-#### Step 1: Build and Package the Lambda
+#### Step 1: Download the Lambda package and template
+
+Each [GitHub release](https://github.com/oproto/lambda-openapi/releases) has two assets for this:
+`openapi-merge-lambda-<version>.zip` (the prebuilt Lambda for the .NET 10 runtime) and
+`openapi-merge.yaml` (the CloudFormation template).
 
 ```bash
-# Build the Lambda project
-dotnet publish Oproto.Lambda.OpenApi.Merge.Lambda -c Release -o ./publish
+gh release download v<version> --repo oproto/lambda-openapi \
+  --pattern 'openapi-merge-lambda-*.zip' --pattern 'openapi-merge.yaml'
+```
 
-# Create deployment package
+To build the package yourself instead:
+
+```bash
+dotnet publish Oproto.Lambda.OpenApi.Merge.Lambda -c Release -f net10.0 -o ./publish
 cd publish && zip -r ../lambda-package.zip . && cd ..
 ```
 
 #### Step 2: Upload to S3
 
 ```bash
-aws s3 cp lambda-package.zip s3://your-deployment-bucket/openapi-merge/lambda-package.zip
+aws s3 cp openapi-merge-lambda-<version>.zip s3://your-deployment-bucket/openapi-merge/lambda-package.zip
 ```
 
 #### Step 3: Deploy the Stack
@@ -111,7 +119,7 @@ aws s3 cp lambda-package.zip s3://your-deployment-bucket/openapi-merge/lambda-pa
 ```bash
 aws cloudformation create-stack \
   --stack-name openapi-merge \
-  --template-body file://Oproto.Lambda.OpenApi.Merge.Cdk/cloudformation/openapi-merge.yaml \
+  --template-body file://openapi-merge.yaml \
   --parameters \
     ParameterKey=InputBucketName,ParameterValue=your-api-specs-bucket \
     ParameterKey=LambdaCodeS3Bucket,ParameterValue=your-deployment-bucket \

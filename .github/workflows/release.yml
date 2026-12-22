@@ -109,6 +109,20 @@ jobs:
             -p:FileVersion="$NUMERIC_VERSION" \
             -p:InformationalVersion="$VERSION"
 
+      - name: Package the merge Lambda for CloudFormation users
+        run: |
+          VERSION="${{ needs.validate-tag.outputs.version }}"
+          # Same Lambda that the Cdk package bundles, as a zip for the CloudFormation template.
+          dotnet publish Oproto.Lambda.OpenApi.Merge.Lambda/Oproto.Lambda.OpenApi.Merge.Lambda.csproj \
+            --configuration Release \
+            --framework net10.0 \
+            --no-restore \
+            --output ./lambda-publish \
+            -p:Version="$VERSION"
+          (cd lambda-publish && zip -qr "../packages/openapi-merge-lambda-$VERSION.zip" .)
+          cp Oproto.Lambda.OpenApi.Merge.Cdk/cloudformation/openapi-merge.yaml ./packages/openapi-merge.yaml
+          ls -l ./packages
+
       - name: Validate package dependencies
         run: |
           VERSION="${{ needs.validate-tag.outputs.version }}"
@@ -167,6 +181,8 @@ jobs:
           files: |
             ./packages/*.nupkg
             ./packages/*.snupkg
+            ./packages/openapi-merge-lambda-*.zip
+            ./packages/openapi-merge.yaml
           fail_on_unmatched_files: false
           draft: false
         env:
