@@ -317,16 +317,18 @@ public partial class OpenApiSpecGenerator
                                namedType.MetadataName == "IReadOnlyList`1" || // Catches IReadOnlyList<T>
                                namedType.MetadataName == "IEnumerable`1"; // Catches IEnumerable<T>
 
-            if (isCollection)
+            if (isCollection && namedType.TypeArguments.Length > 0)
             {
                 elementType = namedType.TypeArguments[0];
                 return true;
             }
 
-            // Interface checks as fallback
-            if (namedType.AllInterfaces.Any(i => i.MetadataName == "IEnumerable`1"))
+            // Interface checks as fallback: take the element type from IEnumerable<T> itself
+            var enumerable = namedType.AllInterfaces.FirstOrDefault(i =>
+                i.MetadataName == "IEnumerable`1" && i.TypeArguments.Length == 1);
+            if (enumerable != null)
             {
-                elementType = namedType.TypeArguments[0];
+                elementType = enumerable.TypeArguments[0];
                 return true;
             }
         }
