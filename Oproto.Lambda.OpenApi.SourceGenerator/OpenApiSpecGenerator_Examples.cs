@@ -473,8 +473,18 @@ public partial class OpenApiSpecGenerator
                 var propertyName = GetJsonPropertyName(member);
                 var example = GetPropertyExample(member, config);
 
-                // If no direct example, check for array/collection types first
-                if (example == null && IsCollectionType(member.Type, out var elementType))
+                // Dictionaries compose to an object with a single sample key
+                if (example == null && IsDictionaryType(member.Type, out _, out var dictValueType))
+                {
+                    var valueExample = GetElementExample(dictValueType, config);
+                    if (valueExample != null)
+                    {
+                        exampleObject[propertyName] = new OpenApiObject { ["key"] = valueExample };
+                        hasAnyExample = true;
+                    }
+                }
+                // If no direct example, check for array/collection types
+                else if (example == null && IsCollectionType(member.Type, out var elementType))
                 {
                     // Handle array/list properties - generate array with single element example
                     var elementExample = GetElementExample(elementType, config);

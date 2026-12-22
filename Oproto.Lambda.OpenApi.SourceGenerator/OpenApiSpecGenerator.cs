@@ -38,6 +38,14 @@ public partial class OpenApiSpecGenerator : IIncrementalGenerator
     ///     3. Combines method declarations with compilation information
     ///     4. Registers source output for generating OpenAPI specifications
     /// </remarks>
+    private static readonly DiagnosticDescriptor GenerationFailedDescriptor = new(
+        "OPENAPI001",
+        "OpenAPI generation failed for class",
+        "OpenAPI generation failed for class '{0}'; its endpoints are omitted from the specification: {1}",
+        "Oproto.Lambda.OpenApi",
+        DiagnosticSeverity.Warning,
+        true);
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         // Register compilation provider
@@ -63,7 +71,8 @@ public partial class OpenApiSpecGenerator : IIncrementalGenerator
             .Select((tuple, _) =>
             {
                 var (classInfo, compilation) = tuple;
-                return (Doc: GenerateForClass(classInfo.classDecl!, classInfo.semanticModel!, compilation), Compilation: compilation);
+                var doc = GenerateForClass(classInfo.classDecl!, classInfo.semanticModel!, compilation, out var failure);
+                return (Doc: doc, Compilation: compilation, Failure: failure);
             });
 
         // Register the final output that will merge and emit the attribute
@@ -73,6 +82,14 @@ public partial class OpenApiSpecGenerator : IIncrementalGenerator
             {
                 if (!specs.Any())
                     return;
+
+                // Report classes that were dropped because generation failed
+                foreach (var spec in specs)
+                {
+                    if (spec.Failure != null)
+                        spc.ReportDiagnostic(Diagnostic.Create(
+                            GenerationFailedDescriptor, Location.None, spec.Failure.Value.ClassName, spec.Failure.Value.Message));
+                }
 
                 // Get compilation from first spec (all should have same compilation)
                 var compilation = specs.FirstOrDefault().Compilation;
@@ -96,8 +113,11 @@ using Oproto.Lambda.OpenApi.Attributes;
     private OpenApiDocument? GenerateForClass(
         ClassDeclarationSyntax classDecl,
         SemanticModel semanticModel,
-        Compilation compilation)
+        Compilation compilation,
+        out (string ClassName, string Message)? failure)
     {
+        failure = null;
+
         // Store compilation for use in security definitions
         _currentCompilation = compilation;
 
@@ -139,9 +159,10 @@ using Oproto.Lambda.OpenApi.Attributes;
 
             return openApiDoc;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Exception swallowed intentionally - source generators should not crash the build
+            // Do not crash the build, but report which class was dropped and why
+            failure = (classInfo.ServiceName, ex.Message);
         }
 
         return null;
