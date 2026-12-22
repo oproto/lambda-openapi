@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # No macOS: hosted macOS runners are often not acquired, which cancelled every run.
-        # The weekly scheduled Tests run covers macOS.
+        # macOS runs in macos.yml, outside this workflow: hosted macOS runners were often not acquired,
+        # which cancelled every Build run.
         os: [ubuntu-latest, windows-latest]
 
     steps:
