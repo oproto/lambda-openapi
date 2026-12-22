@@ -58,11 +58,6 @@
       "detail": "CS0026: Keyword 'this' is not valid in a static property, static method, or static field initializer"
     },
     {
-      "key": "README.md|f13fff6b2fff",
-      "line": 105,
-      "detail": "CS1729: 'OpenApiOperationAttribute' does not contain a constructor that takes 2 arguments"
-    },
-    {
       "key": "docs/attributes.md|01a6497f50a6",
       "line": 517,
       "detail": "CS0246: The type or namespace name 'PagedResult<>' could not be found (are you missing a using directive or an assembly reference?)"
@@ -73,19 +68,9 @@
       "detail": "CS0246: The type or namespace name 'Refund' could not be found (are you missing a using directive or an assembly reference?)"
     },
     {
-      "key": "docs/attributes.md|07794fe72d63",
-      "line": 1248,
-      "detail": "CS0579: Duplicate 'OpenApiOutput' attribute"
-    },
-    {
       "key": "docs/attributes.md|088d0d728009",
       "line": 441,
       "detail": "CS0246: The type or namespace name 'TokenResponse' could not be found (are you missing a using directive or an assembly reference?)"
-    },
-    {
-      "key": "docs/attributes.md|4d5780ece1ab",
-      "line": 535,
-      "detail": "CS0117: 'HttpResults' does not contain a definition for 'NoContent'"
     },
     {
       "key": "docs/configuration.md|d402e194a1f3",
@@ -94,13 +79,8 @@
     },
     {
       "key": "docs/getting-started.md|15a3c6d5af39",
-      "line": 148,
+      "line": 152,
       "detail": "CS0106: The modifier 'public' is not valid for this item"
-    },
-    {
-      "key": "docs/getting-started.md|c8a1bb51ab21",
-      "line": 30,
-      "detail": "CS1729: 'OpenApiOperationAttribute' does not contain a constructor that takes 2 arguments"
     },
     {
       "key": "docs/lambda-merge.md|b2064b069ef6",

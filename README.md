@@ -99,10 +99,14 @@ dotnet add package Oproto.Lambda.OpenApi
 1. Decorate your Lambda functions with OpenAPI attributes:
 
 ```csharp
+using Amazon.Lambda.Annotations;
+using Amazon.Lambda.Annotations.APIGateway;
+using Amazon.Lambda.APIGatewayEvents;
 using Oproto.Lambda.OpenApi.Attributes;
 
 [LambdaFunction]
-[OpenApiOperation("GetUser", "Retrieves user information")]
+[HttpApi(LambdaHttpMethod.Get, "/users/{userId}")]
+[OpenApiOperation(OperationId = "GetUser", Summary = "Retrieves user information")]
 [OpenApiTag("Users")]
 public async Task<APIGatewayProxyResponse> GetUser(
     [FromRoute] string userId,
