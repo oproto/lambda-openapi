@@ -34,7 +34,7 @@ using Oproto.Lambda.OpenApi.Attributes;
 [OpenApiOperation(OperationId = "GetUser", Summary = "Retrieves user information by ID")]
 [OpenApiTag("Users")]
 public async Task<APIGatewayProxyResponse> GetUser(
-    [FromRoute] string userId,
+    string userId,                  // bound from the {userId} route segment
     [FromQuery] bool includeDetails = false)
 {
     // Your implementation
@@ -102,7 +102,7 @@ All attributes are located in the `Oproto.Lambda.OpenApi.Attributes` namespace:
 
 ### Parameter Attributes
 
-- `[FromRoute]` - Path parameters
+- `[FromRoute]` - Path parameters. A parameter whose name matches the route segment is bound without it, and Lambda Annotations rejects `[FromRoute]` without `Name` on such a parameter (AWSLambda0107). Use `[FromRoute(Name = "userId")]` when the names differ
 - `[FromQuery]` - Query parameters
 - `[FromHeader]` - Header parameters
 - `[FromBody]` - Request body (JSON)

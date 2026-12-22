@@ -12,6 +12,10 @@ Found by `tools/docs-validate`, which compiles the examples against the library 
 - Quick start used `[OpenApiOperation("GetUser", "...")]`, a constructor that does not exist (CS1729). Now `[OpenApiOperation(OperationId = "GetUser", Summary = "...")]`
 - Quick start had no `[HttpApi]` route, so the generator produced no path for it. Added `[HttpApi(LambdaHttpMethod.Get, "/users/{userId}")]` and the usings it needs
 
+#### README.md, PACKAGE_README.md and getting-started.md
+- The quick start bound `userId` with `[FromRoute] string userId` on `/users/{userId}`. Lambda Annotations rejects `[FromRoute]` without `Name` on a parameter whose name matches the route segment (AWSLambda0107, found when the website compiled the example in a Lambda Annotations project). The examples now omit the attribute, and the parameter attribute list explains it
+- `PACKAGE_README.md` (the NuGet page) still had the `OpenApiOperation` constructor and missing `[HttpApi]` route fixed above for README.md
+
 #### attributes.md
 - `OpenApiOutputAttribute`: the section told users to apply the attribute, including several per assembly. The source generator emits it itself and it allows one instance, so a user-applied one fails with CS0579. The section now says not to apply it and points to the `OpenApiOutputPath` MSBuild property
 - "Void response" example called `HttpResults.NoContent()`, which does not exist (CS0117). Now `HttpResults.NewResult(System.Net.HttpStatusCode.NoContent)`
