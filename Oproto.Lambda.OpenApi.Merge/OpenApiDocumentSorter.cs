@@ -189,7 +189,7 @@ public static class OpenApiDocumentSorter
     private sealed class ReferenceEqualityComparer : IEqualityComparer<OpenApiSchema>
     {
         public static readonly ReferenceEqualityComparer Instance = new();
-        
+
         public bool Equals(OpenApiSchema? x, OpenApiSchema? y) => ReferenceEquals(x, y);
         public int GetHashCode(OpenApiSchema obj) => RuntimeHelpers.GetHashCode(obj);
     }
@@ -291,7 +291,7 @@ public static class OpenApiDocumentSorter
             return responses ?? new OpenApiResponses();
 
         var sortedResponses = new OpenApiResponses();
-        
+
         // Sort by status code: numeric codes first (ascending), then "default" last
         var sortedKeys = responses.Keys.OrderBy(key =>
         {

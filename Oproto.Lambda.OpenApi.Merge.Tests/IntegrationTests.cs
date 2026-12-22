@@ -44,13 +44,13 @@ public class IntegrationTests
         Assert.NotNull(result.Document);
         Assert.Equal("Merged API", result.Document.Info.Title);
         Assert.Equal("1.0.0", result.Document.Info.Version);
-        
+
         // Verify paths from both sources are present
         Assert.Contains("/items", result.Document.Paths.Keys);
         Assert.Contains("/items/{id}", result.Document.Paths.Keys);
         Assert.Contains("/users", result.Document.Paths.Keys);
         Assert.Contains("/orders", result.Document.Paths.Keys);
-        
+
         // Verify tags are merged
         Assert.Contains(result.Document.Tags, t => t.Name == "Users");
         Assert.Contains(result.Document.Tags, t => t.Name == "Orders");
@@ -80,16 +80,16 @@ public class IntegrationTests
 
         // Assert
         Assert.True(result.Success);
-        
+
         // Verify path prefixes are applied
         Assert.Contains("/items-service/items", result.Document.Paths.Keys);
         Assert.Contains("/items-service/items/{id}", result.Document.Paths.Keys);
         Assert.Contains("/products-service/products", result.Document.Paths.Keys);
-        
+
         // Verify operationId prefixes are applied
         var itemsPath = result.Document.Paths["/items-service/items"];
         Assert.StartsWith("items_", itemsPath.Operations[OperationType.Get].OperationId);
-        
+
         var productsPath = result.Document.Paths["/products-service/products"];
         Assert.StartsWith("products_", productsPath.Operations[OperationType.Get].OperationId);
     }
@@ -252,7 +252,7 @@ public class IntegrationTests
 
             // Assert
             Assert.True(File.Exists(config.Output));
-            
+
             // Verify the output is valid JSON and can be parsed back
             var outputContent = await File.ReadAllTextAsync(config.Output);
             var parsedDoc = JsonDocument.Parse(outputContent);
@@ -281,7 +281,7 @@ public class IntegrationTests
 
         var json = await File.ReadAllTextAsync(configPath);
         var config = JsonSerializer.Deserialize<MergeConfiguration>(json);
-        
+
         if (config == null)
         {
             throw new ConfigurationException("Failed to deserialize configuration file.");
@@ -682,7 +682,7 @@ public class ErrorScenarioTests
 
         var json = await File.ReadAllTextAsync(configPath);
         var config = System.Text.Json.JsonSerializer.Deserialize<MergeConfiguration>(json);
-        
+
         if (config == null)
         {
             throw new ConfigurationException("Failed to deserialize configuration file.");

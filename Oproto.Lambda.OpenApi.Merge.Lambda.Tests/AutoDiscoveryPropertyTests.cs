@@ -211,7 +211,7 @@ public class AutoDiscoveryPropertyTests
                     .GetAwaiter().GetResult();
 
                 // Assert - config.json should not be in results
-                var configExcluded = !result.Any(s => 
+                var configExcluded = !result.Any(s =>
                     s.Key.EndsWith("/config.json", StringComparison.OrdinalIgnoreCase) ||
                     s.Key.Equals("config.json", StringComparison.OrdinalIgnoreCase));
 
@@ -235,8 +235,8 @@ public class AutoDiscoveryPropertyTests
             {
                 // Arrange - add the output file to the list of keys
                 var keysWithOutput = new List<string>(testCase.AllKeys);
-                var outputKey = string.IsNullOrEmpty(testCase.Prefix) 
-                    ? testCase.OutputFile 
+                var outputKey = string.IsNullOrEmpty(testCase.Prefix)
+                    ? testCase.OutputFile
                     : testCase.Prefix + testCase.OutputFile;
                 if (!keysWithOutput.Contains(outputKey))
                 {
@@ -264,7 +264,7 @@ public class AutoDiscoveryPropertyTests
                     .GetAwaiter().GetResult();
 
                 // Assert - output file should not be in results
-                var outputExcluded = !result.Any(s => 
+                var outputExcluded = !result.Any(s =>
                     s.Key.Equals(outputKey, StringComparison.OrdinalIgnoreCase));
 
                 return outputExcluded.Label($"Output file '{outputKey}' should be excluded. Found keys: {string.Join(", ", result.Select(s => s.Key))}");

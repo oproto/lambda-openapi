@@ -13,7 +13,7 @@ public class SchemaConflictStrategyConverter : JsonConverter<SchemaConflictStrat
     public override SchemaConflictStrategy Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         var value = reader.GetString();
-        
+
         if (value == null)
         {
             return SchemaConflictStrategy.Rename;
@@ -39,7 +39,7 @@ public class SchemaConflictStrategyConverter : JsonConverter<SchemaConflictStrat
             SchemaConflictStrategy.Fail => "fail",
             _ => throw new JsonException($"Unknown SchemaConflictStrategy value: {value}")
         };
-        
+
         writer.WriteStringValue(stringValue);
     }
 }

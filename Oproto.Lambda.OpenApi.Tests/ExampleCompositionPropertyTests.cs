@@ -46,7 +46,7 @@ public class ExampleCompositionPropertyTests
                     return false.Label("No composed example found in output");
 
                 var example = composedExample.Value;
-                
+
                 // Verify all properties with examples are present in the composed example
                 var allPropertiesPresent = properties.All(prop =>
                 {

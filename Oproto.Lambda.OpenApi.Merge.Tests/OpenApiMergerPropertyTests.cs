@@ -146,7 +146,7 @@ public class OpenApiMergerPropertyTests
             tuple =>
             {
                 var (doc1, doc2, source1Name, source2Name) = tuple;
-                
+
                 // Ensure different source names
                 if (source1Name == source2Name) source2Name = source2Name + "_2";
 
@@ -338,7 +338,7 @@ public class SchemaPreservationPropertyTests
     {
         public static Gen<string> SchemaNameGen()
         {
-            return Gen.Elements("User", "Product", "Order", "Item", "Response", "Request", "Data", "Result", 
+            return Gen.Elements("User", "Product", "Order", "Item", "Response", "Request", "Data", "Result",
                                "Customer", "Invoice", "Payment", "Address", "Contact", "Category");
         }
 

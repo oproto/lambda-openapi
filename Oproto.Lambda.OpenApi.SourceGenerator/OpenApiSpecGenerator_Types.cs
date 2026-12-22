@@ -161,7 +161,7 @@ public partial class OpenApiSpecGenerator
     {
         var typeName = typeSymbol.Name;
         var fullName = typeSymbol.ToString();
-        
+
         return typeName == "DateTime" || fullName == "System.DateTime" ||
                typeName == "DateOnly" || fullName == "System.DateOnly" ||
                typeName == "TimeOnly" || fullName == "System.TimeOnly";

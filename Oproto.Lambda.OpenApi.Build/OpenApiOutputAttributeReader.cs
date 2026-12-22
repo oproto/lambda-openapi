@@ -49,24 +49,24 @@ internal static class OpenApiOutputAttributeReader
         switch (constructor.Kind)
         {
             case HandleKind.MemberReference:
-            {
-                var parent = reader.GetMemberReference((MemberReferenceHandle)constructor).Parent;
-                if (parent.Kind == HandleKind.TypeReference)
                 {
-                    var type = reader.GetTypeReference((TypeReferenceHandle)parent);
-                    return reader.StringComparer.Equals(type.Name, AttributeName) &&
-                           reader.StringComparer.Equals(type.Namespace, AttributeNamespace);
-                }
+                    var parent = reader.GetMemberReference((MemberReferenceHandle)constructor).Parent;
+                    if (parent.Kind == HandleKind.TypeReference)
+                    {
+                        var type = reader.GetTypeReference((TypeReferenceHandle)parent);
+                        return reader.StringComparer.Equals(type.Name, AttributeName) &&
+                               reader.StringComparer.Equals(type.Namespace, AttributeNamespace);
+                    }
 
-                if (parent.Kind == HandleKind.TypeDefinition)
-                    return IsOpenApiOutputDefinition(reader, (TypeDefinitionHandle)parent);
-                return false;
-            }
+                    if (parent.Kind == HandleKind.TypeDefinition)
+                        return IsOpenApiOutputDefinition(reader, (TypeDefinitionHandle)parent);
+                    return false;
+                }
             case HandleKind.MethodDefinition:
-            {
-                var declaring = reader.GetMethodDefinition((MethodDefinitionHandle)constructor).GetDeclaringType();
-                return IsOpenApiOutputDefinition(reader, declaring);
-            }
+                {
+                    var declaring = reader.GetMethodDefinition((MethodDefinitionHandle)constructor).GetDeclaringType();
+                    return IsOpenApiOutputDefinition(reader, declaring);
+                }
             default:
                 return false;
         }
