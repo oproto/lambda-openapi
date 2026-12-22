@@ -63,3 +63,6 @@ Oproto.Lambda.OpenApi.Examples/serverless.template
 
 # docs-validate run results
 tools/docs-validate/out/
+
+# docs-validate run results
+tools/docs-validate/out/
