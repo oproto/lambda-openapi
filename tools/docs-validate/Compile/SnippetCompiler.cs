@@ -62,7 +62,7 @@ public sealed class SnippetCompiler
 {
     static readonly Regex Quoted = new("'([^']+)'", RegexOptions.Compiled);
     static readonly HashSet<string> WrongApiIds = new() { "CS1061", "CS0117", "CS1501", "CS1503", "CS7036" };
-    static readonly string[] GeneratorPrefixes = { "OPENAPI", "DOCS" };
+    static readonly string[] GeneratorPrefixes = { "OPENAPI", "DOCS", "AWSLambda" };
     /// <summary>CS0161: not all code paths return a value.</summary>
     static readonly HashSet<string> IgnoredIds = new() { "CS0161" };
 
@@ -158,11 +158,14 @@ public sealed class SnippetCompiler
     List<SnippetDiagnostic> CompileOnce(Block b, string text)
     {
         var harness = _harnesses.Get(b.Fixture ?? "default");
-        var snippetTree = CSharpSyntaxTree.ParseText(text, GeneratorRunner.ParseOptions, "snippet.cs");
+        // Lambda Annotations only generates for code that sits in a project: it looks for a .csproj above the file path
+        var snippetTree = CSharpSyntaxTree.ParseText(text, GeneratorRunner.ParseOptions, Path.Combine(LambdaProjectDir(text), "snippet.cs"));
         var references = new List<MetadataReference>(HarnessBuilder.BaseReferences) { harness.Reference };
+        var trees = new List<SyntaxTree> { _globalUsings, snippetTree };
+        trees.AddRange(LambdaProjectTrees(text));
         var compilation = CSharpCompilation.Create(
-            Prelude.SnippetAssemblyName, new[] { _globalUsings, snippetTree }, references, GeneratorRunner.CompilationOptions());
-        var output = GeneratorRunner.Run(compilation);
+            Prelude.SnippetAssemblyName, trees, references, GeneratorRunner.CompilationOptions());
+        var output = GeneratorRunner.Run(compilation, withLambdaAnnotations: true);
         var generated = new HashSet<SyntaxTree>(output.GeneratedTrees);
 
         var result = new List<SnippetDiagnostic>();
@@ -231,6 +234,45 @@ public sealed class SnippetCompiler
             result.Add(new SnippetDiagnostic("DOCS003", "The generated OpenAPI output is not valid JSON: " + e.Message, b.StartLine, 1, false));
         }
         return result;
+    }
+
+    static readonly SyntaxTree LambdaSerializerTree = CSharpSyntaxTree.ParseText(
+        "[assembly: Amazon.Lambda.Core.LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]\n",
+        GeneratorRunner.ParseOptions, "LambdaProject.Serializer.cs");
+
+    static readonly SyntaxTree LambdaStartupTree = CSharpSyntaxTree.ParseText(
+        "namespace DocsHarness.LambdaProject;\n" +
+        "[Amazon.Lambda.Annotations.LambdaStartup]\n" +
+        "public class Startup { public void ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection services) { } }\n",
+        GeneratorRunner.ParseOptions, "LambdaProject.Startup.cs");
+
+    /// <summary>
+    /// What every Lambda Annotations project has but a page does not show: the assembly's serializer, and a [LambdaStartup]
+    /// class when the snippet injects [FromServices] parameters. Left out when the snippet declares its own.
+    /// </summary>
+    /// <summary>
+    /// A throwaway project folder per snippet text, under the system temp folder. Lambda Annotations looks for a .csproj
+    /// above a source file that exists on disk, and writes serverless.template next to it, so snippets compiled in parallel
+    /// must not share one.
+    /// </summary>
+    static string LambdaProjectDir(string text)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "docs-validate-lambda", NormalisedHash(text));
+        if (!File.Exists(Path.Combine(dir, "DocSnippet.csproj")))
+        {
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "DocSnippet.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\" />\n");
+            // The generator only accepts a source file that exists on disk
+            File.WriteAllText(Path.Combine(dir, "snippet.cs"), text);
+        }
+        return dir;
+    }
+
+    static IEnumerable<SyntaxTree> LambdaProjectTrees(string text)
+    {
+        if (!text.Contains("LambdaSerializer", StringComparison.Ordinal)) yield return LambdaSerializerTree;
+        if (text.Contains("FromServices", StringComparison.Ordinal) && !text.Contains("LambdaStartup", StringComparison.Ordinal))
+            yield return LambdaStartupTree;
     }
 
     static bool IsGeneratorError(SnippetDiagnostic d) =>

@@ -8,11 +8,6 @@
       "detail": "CS7014: Attributes are not valid in this context."
     },
     {
-      "key": ".kiro/steering/oproto-lambda-openapi.md|158d3ec874e6",
-      "line": 208,
-      "detail": "CS0234: The type or namespace name 'Serialization' does not exist in the namespace 'Amazon.Lambda' (are you missing an assembly reference?)"
-    },
-    {
       "key": ".kiro/steering/oproto-lambda-openapi.md|382b3379aa72",
       "line": 150,
       "detail": "CS7014: Attributes are not valid in this context."
@@ -74,8 +69,8 @@
     },
     {
       "key": "docs/configuration.md|d402e194a1f3",
-      "line": 326,
-      "detail": "CS0111: Type '__Members' already defines a member called 'GetProducts' with the same parameter types"
+      "line": 319,
+      "detail": "AWSLambda0001: This is a bug. Please run the build with detailed verbosity (dotnet build --verbosity detailed) and file a bug at https://github.com/aws/aws-lambda-dotnet with the build output and stac..."
     },
     {
       "key": "docs/getting-started.md|15a3c6d5af39",

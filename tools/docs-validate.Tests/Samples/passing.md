@@ -21,7 +21,7 @@ public class CatalogFunctions
 {
     [LambdaFunction]
     [RestApi(LambdaHttpMethod.Get, "/catalog/{id}")]
-    public Product GetItem([FromRoute] string id) => new Product { Id = id };
+    public Product GetItem(string id) => new Product { Id = id };
 }
 ```
 
