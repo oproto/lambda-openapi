@@ -6,11 +6,11 @@ The tool is a standalone .NET console app (`tools/docs-validate`) with an xunit 
 
 ## What it checks
 
-Scan set for every check: `docs/**/*.md`, `README.md` and `.kiro/steering/*.md`. `.kiro/specs` is not scanned. `--paths` replaces the default set.
+Scan set for every check: `docs/**/*.md`, `README.md`, `PACKAGE_README.md` (the NuGet package page) and `.kiro/steering/*.md`. `.kiro/specs` is not scanned. `--paths` replaces the default set.
 
 | Command | Checks | Ratchet file |
 |---|---|---|
-| `snippets` | Every `csharp` fence is compiled with Roslyn and the repository's real `OpenApiSpecGenerator`, against the library projects. A fence with `[LambdaFunction]` and `[RestApi]` or `[HttpApi]` must also make the generator emit a specification with paths. `json` fences are syntax-checked. Other languages are counted and ignored. | `allowlist/snippets.json` |
+| `snippets` | Every `csharp` fence is compiled with Roslyn, the repository's real `OpenApiSpecGenerator` and the Lambda Annotations source generator, against the library projects. A fence with `[LambdaFunction]` and `[RestApi]` or `[HttpApi]` must also make the generator emit a specification with paths. `json` fences are syntax-checked. Other languages are counted and ignored. | `allowlist/snippets.json` |
 | `banned` | Removed or incorrect API patterns inside fences (`banned-patterns.json`). | `allowlist/banned.json` |
 | `links` | Internal file links and `#anchors` with [lychee](https://lychee.cli.rs) in offline mode. | `allowlist/links.json` |
 | `all` | The three checks above, one after the other, with a combined summary and exit code. | |
@@ -26,6 +26,7 @@ A block fails on any error from the compiler or the generator, with one exceptio
 
 Generator checks, reported with cause `generator`:
 
+- `AWSLambda*`: an error from the Lambda Annotations source generator (1.6.1, the version the library's tests use), the one a Lambda project would report. Example: `AWSLambda0107` for `[FromRoute]` without `Name` on a parameter whose name matches the route segment. Each snippet gets what a Lambda project has but a page does not show: `[assembly: LambdaSerializer]` and, when it uses `[FromServices]`, a `[LambdaStartup]` class (both left out when the snippet declares its own). The generator only runs for a source file inside a project folder, so each snippet is also written to `<temp>/docs-validate-lambda/<hash>/` next to an empty `DocSnippet.csproj`, where the generator also writes its `serverless.template`.
 - `OPENAPI001`: the generator dropped a function class because generation threw (the issue #40 symptom).
 - `DOCS001`: an endpoint example produced no OpenAPI output.
 - `DOCS002`: the generated specification has no paths.

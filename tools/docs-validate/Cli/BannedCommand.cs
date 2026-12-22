@@ -8,7 +8,7 @@ namespace DocsValidate.Cli;
 public sealed class BannedRequest
 {
     public required string Root { get; init; }
-    /// <summary>Null scans the default set (docs/**, README.md, .kiro/steering/*.md).</summary>
+    /// <summary>Null scans the default set (docs/**, README.md, PACKAGE_README.md, .kiro/steering/*.md).</summary>
     public IReadOnlyList<string>? Paths { get; init; }
     public string? RulesPath { get; init; }
     public string? ResultsPath { get; init; }

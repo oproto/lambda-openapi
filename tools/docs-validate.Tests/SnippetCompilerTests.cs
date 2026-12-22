@@ -142,6 +142,27 @@ public class SnippetCompilerTests
     }
 
     [Fact]
+    public void LambdaAnnotationsErrors_FailTheExample()
+    {
+        // Lambda Annotations rejects [FromRoute] without Name on a parameter the route already binds (AWSLambda0107)
+        var md = "```csharp\npublic class UserFunctions\n{\n    [LambdaFunction]\n    [HttpApi(LambdaHttpMethod.Get, \"/users/{userId}\")]\n    public Product GetUser([FromRoute] string userId) => new Product();\n}\n```\n\n" +
+                 "```csharp\npublic class UserFunctions\n{\n    [LambdaFunction]\n    [HttpApi(LambdaHttpMethod.Get, \"/users/{userId}\")]\n    public Product GetUser(string userId) => new Product();\n}\n```\n";
+        var results = CompileInline(md);
+        Assert.Equal("fail", results[0].Status);
+        Assert.Equal("generator", results[0].Cause);
+        Assert.Contains(results[0].Diagnostics, d => d.Id == "AWSLambda0107");
+        Assert.True(results[1].Status == "pass", Describe(results[1]));
+    }
+
+    [Fact]
+    public void FromServices_GetsAStartupClass()
+    {
+        var md = "```csharp\npublic class P\n{\n    [LambdaFunction]\n    [HttpApi(LambdaHttpMethod.Get, \"/products\")]\n    public Task<IEnumerable<Product>> Get([FromServices] IProductService s) => s.GetProducts();\n}\n```\n";
+        var result = CompileInline(md).Single();
+        Assert.True(result.Status == "pass", Describe(result));
+    }
+
+    [Fact]
     public void ElidedMethodBody_IsNotAFailure()
     {
         var md = "```csharp\n[LambdaFunction]\n[HttpApi(LambdaHttpMethod.Get, \"/p\")]\npublic Task<Product> Get()\n{\n    // Implementation\n}\n```\n";

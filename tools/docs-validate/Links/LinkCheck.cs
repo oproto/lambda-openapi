@@ -17,7 +17,7 @@ public static class LinkCheck
     public static string DefaultConfigPath(string root) => Path.Combine(root, "tools", "docs-validate", "lychee.toml");
     /// <summary>Directories and files lychee checks by default. Only existing ones are returned.</summary>
     public static List<string> DefaultInputs(string root) =>
-        new[] { "docs", "README.md", Path.Combine(".kiro", "steering") }
+        new[] { "docs", "README.md", "PACKAGE_README.md", Path.Combine(".kiro", "steering") }
             .Where(p => File.Exists(Path.Combine(root, p)) || Directory.Exists(Path.Combine(root, p)))
             .ToList();
     /// <summary>Finds lychee: an explicit path, else the DOCS_VALIDATE_LYCHEE variable, else PATH. Null when absent.</summary>
