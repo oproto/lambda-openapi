@@ -1,24 +1,24 @@
 version: 2
 updates:
+  # NuGet updates are not automated. The library keeps version ranges that stay compatible with
+  # downstream users, and an automatic bump would raise the minimum versions they must adopt.
+  # Dependencies are reviewed manually, for example for vulnerabilities in packages we ship or use.
   - package-ecosystem: "nuget"
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
-      time: "09:00"
-    open-pull-requests-limit: 10
-    reviewers:
-      - "maintainer-team"
-    assignees:
-      - "maintainer-team"
-    commit-message:
-      prefix: "deps"
-      include: "scope"
-    
+    open-pull-requests-limit: 0
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
       time: "09:00"
+    target-branch: "develop"
     open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci"

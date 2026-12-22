@@ -22,7 +22,7 @@ This project adheres to a code of conduct. By participating, you are expected to
 
 1. Fork the repository
 2. Clone your fork locally
-3. Ensure you have .NET 6.0 and 8.0 SDKs installed
+3. Ensure you have the .NET 8.0 and 10.0 SDKs installed
 4. Run `dotnet restore` to install dependencies
 5. Run `dotnet build` to build the solution
 6. Run `dotnet test` to execute tests

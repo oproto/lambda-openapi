@@ -1,0 +1,93 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main, develop, 'release/**', 'hotfix/**' ]
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
+            8.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run tests
+        shell: bash
+        run: |
+          mkdir -p ./TestResults
+          failed=0
+          # Every test project in the solution, so new test projects are picked up automatically.
+          # `tr` normalises the Windows output of `dotnet sln list` (CRLF, backslashes).
+          projects=$(dotnet sln Oproto.Lambda.OpenApi.sln list | tr -d '\r' | tr '\\' '/' | grep -E 'Tests\.csproj$') || true
+          if [ -z "$projects" ]; then
+            echo "::error::No test projects found in the solution"
+            exit 1
+          fi
+          # Both target frameworks run on every OS. `-f` per run: a bare multi-target `dotnet test`
+          # writes one trx file name for both and the second run replaces the first.
+          for proj in $projects; do
+            name=$(basename "$proj" .csproj)
+            for tfm in net10.0 net8.0; do
+              echo "::group::$name ($tfm)"
+              # Keep going after a failing project so one run reports every failure.
+              dotnet test "$proj" --configuration Release --framework "$tfm" --no-build \
+                --blame-hang-timeout 10m --blame-hang-dump-type none \
+                --collect:"XPlat Code Coverage" \
+                --logger "trx;LogFileName=$name-$tfm.trx" --results-directory ./TestResults || failed=1
+              echo "::endgroup::"
+            done
+          done
+          exit $failed
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: ./TestResults/**/*.trx
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest'
+        uses: codecov/codecov-action@v5
+        with:
+          directory: ./TestResults
+          fail_ci_if_error: false
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
