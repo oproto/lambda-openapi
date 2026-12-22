@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main, develop, 'release/**', 'hotfix/**' ]
   workflow_dispatch:
+  schedule:
+    # Mondays 06:00 UTC, adds macOS to the matrix
+    - cron: '0 6 * * 1'
   workflow_call:
 
 env:
@@ -19,7 +22,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS only on the weekly schedule: hosted macOS runners are often not acquired at all
+        # ("The job was not acquired by Runner of type hosted even after multiple attempts"), which
+        # cancelled every push and PR run. Linux and Windows cover the path handling on each change.
+        os: ${{ fromJSON(github.event_name == 'schedule' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
 
     steps:
       - name: Checkout code

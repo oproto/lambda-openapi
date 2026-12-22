@@ -19,7 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # No macOS: hosted macOS runners are often not acquired, which cancelled every run.
+        # The weekly scheduled Tests run covers macOS.
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Checkout code

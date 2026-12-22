@@ -2,7 +2,7 @@ name: Failure Notification
 
 on:
   workflow_run:
-    workflows: ["Build", "Tests", "Release and Publish"]
+    workflows: ["Build", "Tests", "Release"]
     types: [completed]
     branches: [main, develop]
 
