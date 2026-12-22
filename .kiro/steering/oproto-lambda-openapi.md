@@ -8,7 +8,7 @@ Source generator for automatic OpenAPI spec generation from AWS Lambda functions
 dotnet add package Oproto.Lambda.OpenApi
 ```
 
-Requirements: .NET 6.0+, Amazon.Lambda.Annotations package.
+Requirements: .NET 8.0+, Amazon.Lambda.Annotations package.
 
 ## Quick Start
 

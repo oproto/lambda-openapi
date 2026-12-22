@@ -17,7 +17,7 @@ A .NET source generator that automatically creates OpenAPI specifications from A
 
 ## Requirements
 
-- .NET 6.0 or later (compatible with .NET 6, 7, 8, 9, 10+)
+- .NET 8.0 or later (compatible with .NET 8, 9, 10+)
 - [AWS Lambda Annotations](https://github.com/aws/aws-lambda-dotnet/tree/master/Libraries/src/Amazon.Lambda.Annotations) package
 
 ## Quick Start
