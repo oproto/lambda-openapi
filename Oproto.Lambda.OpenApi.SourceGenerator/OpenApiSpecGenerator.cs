@@ -264,6 +264,17 @@ using Oproto.Lambda.OpenApi.Attributes;
                 foreach (var schema in doc.Components.Schemas)
                     mergedDoc.Components.Schemas[schema.Key] = schema.Value;
             }
+
+            // Security schemes come from the assembly attributes, so every class document carries the same set.
+            // Without this, a project with more than one function class lost them (operations kept their
+            // security requirements, pointing at schemes the document no longer defined).
+            if (doc.Components?.SecuritySchemes != null)
+            {
+                mergedDoc.Components ??= new OpenApiComponents();
+                mergedDoc.Components.SecuritySchemes ??= new Dictionary<string, OpenApiSecurityScheme>();
+                foreach (var scheme in doc.Components.SecuritySchemes)
+                    mergedDoc.Components.SecuritySchemes[scheme.Key] = scheme.Value;
+            }
         }
 
         // Apply tag groups extension
