@@ -4,6 +4,19 @@ All notable documentation changes for this project. Use this file to sync docume
 
 ## [Unreleased]
 
+### Fixed
+
+Found by `tools/docs-validate`, which compiles the examples against the library and the source generator.
+
+#### README.md and getting-started.md
+- Quick start used `[OpenApiOperation("GetUser", "...")]`, a constructor that does not exist (CS1729). Now `[OpenApiOperation(OperationId = "GetUser", Summary = "...")]`
+- Quick start had no `[HttpApi]` route, so the generator produced no path for it. Added `[HttpApi(LambdaHttpMethod.Get, "/users/{userId}")]` and the usings it needs
+
+#### attributes.md
+- `OpenApiOutputAttribute`: the section told users to apply the attribute, including several per assembly. The source generator emits it itself and it allows one instance, so a user-applied one fails with CS0579. The section now says not to apply it and points to the `OpenApiOutputPath` MSBuild property
+- "Void response" example called `HttpResults.NoContent()`, which does not exist (CS0117). Now `HttpResults.NewResult(System.Net.HttpStatusCode.NoContent)`
+- Table of contents anchors `#openapiservattribute` and `#openapischemattribute` did not match their headings
+
 ### Changed
 
 #### configuration.md

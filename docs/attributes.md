@@ -7,11 +7,11 @@ This document provides a comprehensive reference for all attributes available in
 ### Assembly-Level Attributes
 - [OpenApiInfoAttribute](#openapiinfoattribute) - API metadata (title, version, description)
 - [OpenApiSecuritySchemeAttribute](#openapisecurityschemeattribute) - Security scheme definitions
-- [OpenApiServerAttribute](#openapiservattribute) - Server URL definitions
+- [OpenApiServerAttribute](#openapiserverattribute) - Server URL definitions
 - [OpenApiTagDefinitionAttribute](#openapitagdefinitionattribute) - Tag definitions with descriptions
 - [OpenApiTagGroupAttribute](#openapitaggroupattribute) - Tag grouping for hierarchical organization
 - [OpenApiExternalDocsAttribute](#openapiexternaldocsattribute) - External documentation links (also method-level)
-- [OpenApiOutputAttribute](#openapioutputattribute) - Output file configuration
+- [OpenApiOutputAttribute](#openapioutputattribute) - Emitted by the source generator; not for direct use
 - [OpenApiExampleConfigAttribute](#openapiexampleconfigattribute) - Automatic example generation configuration
 
 ### Method-Level Attributes
@@ -23,7 +23,7 @@ This document provides a comprehensive reference for all attributes available in
 - [OpenApiExampleAttribute](#openapiexampleattribute) - Request/response examples
 
 ### Property/Parameter Attributes
-- [OpenApiSchemaAttribute](#openapischemattribute) - Schema customization
+- [OpenApiSchemaAttribute](#openapischemaattribute) - Schema customization
 - [OpenApiIgnoreAttribute](#openapiignoreattribute) - Exclude from documentation
 
 ---
@@ -532,7 +532,7 @@ public async Task<IHttpResult> QueryProducts([FromBody] QueryRequest request)
 public async Task<IHttpResult> DeleteProduct(string id)
 {
     await _service.DeleteProduct(id);
-    return HttpResults.NoContent();
+    return HttpResults.NewResult(System.Net.HttpStatusCode.NoContent);
 }
 ```
 
@@ -1203,50 +1203,32 @@ public Task<IEnumerable<Product>> GetProducts(
 
 ## OpenApiOutputAttribute
 
-Specifies the output configuration for the generated OpenAPI specification. Apply this attribute at the assembly level to configure where the OpenAPI specification should be written.
+Carries the generated specification from the source generator to the build task. The source generator emits this attribute itself, with the specification JSON as its first argument; do not apply it in your own code.
 
 **Namespace:** `Oproto.Lambda.OpenApi.Attributes`
 
 **Target Types:** `Assembly`
 
-### Constructor Parameters
+### Do not apply it yourself
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `specification` | `string` | Yes | The name or identifier of the specification. Used to match with the service name from `GenerateOpenApiSpecAttribute`. |
-| `outputPath` | `string` | Yes | The file path where the OpenAPI specification should be written. |
+The generator adds `[assembly: OpenApiOutput(...)]` to every project with OpenAPI-annotated functions, and the attribute allows only one instance per assembly. A second one in your code fails the build:
 
-### Properties
-
-| Property | Type | Description |
-|----------|------|-------------|
-| `Specification` | `string` | Gets the name or identifier of the specification. |
-| `OutputPath` | `string` | Gets the file path where the OpenAPI specification should be written. |
-
-### When to Use
-
-Use this attribute when you need to customize the output location of the generated OpenAPI specification file. By default, the specification is written to `openapi.json` in the project directory. This attribute allows you to:
-
-- Specify a custom output path
-- Generate multiple specifications to different locations
-- Integrate with build pipelines that expect the specification in a specific location
-
-### Usage Example
-
-```csharp
-// In AssemblyInfo.cs or any .cs file in your project
-using Oproto.Lambda.OpenApi.Attributes;
-
+```csharp skip
+// ❌ Fails with CS0579: Duplicate 'OpenApiOutput' attribute
 [assembly: OpenApiOutput("Products API", "docs/api/openapi.json")]
 ```
 
-**Multiple specifications:**
+### Changing the output location
 
-```csharp
-// Generate separate specifications for different APIs
-[assembly: OpenApiOutput("Products API", "docs/products-api.json")]
-[assembly: OpenApiOutput("Orders API", "docs/orders-api.json")]
+Set the `OpenApiOutputPath` MSBuild property in your project file instead. See [Configuration](configuration.md):
+
+```xml
+<PropertyGroup>
+  <OpenApiOutputPath>docs/api/openapi.json</OpenApiOutputPath>
+</PropertyGroup>
 ```
+
+One project produces one specification. To publish several APIs, generate one specification per project and combine them with the [merge tool](merge-tool.md) if needed.
 
 ---
 
