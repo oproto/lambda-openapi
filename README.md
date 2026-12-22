@@ -109,7 +109,7 @@ using Oproto.Lambda.OpenApi.Attributes;
 [OpenApiOperation(OperationId = "GetUser", Summary = "Retrieves user information")]
 [OpenApiTag("Users")]
 public async Task<APIGatewayProxyResponse> GetUser(
-    [FromRoute] string userId,
+    string userId,                  // bound from the {userId} route segment
     [FromQuery] bool includeDetails = false)
 {
     // Your implementation
