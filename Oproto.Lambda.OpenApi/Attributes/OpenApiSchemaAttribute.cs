@@ -60,5 +60,15 @@ namespace Oproto.Lambda.OpenApi.Attributes
         ///     Gets or sets the maximum length for string properties.
         /// </summary>
         public int MaxLength { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether a query parameter is required. Set it to <c>true</c> on a
+        ///     <c>[FromQuery]</c> parameter to mark it <c>required: true</c> in the specification.
+        /// </summary>
+        /// <remarks>
+        ///     A query parameter that is a non-nullable value type without a default value is already
+        ///     marked required. Use this property for other parameters, such as strings.
+        /// </remarks>
+        public bool Required { get; set; }
     }
 }

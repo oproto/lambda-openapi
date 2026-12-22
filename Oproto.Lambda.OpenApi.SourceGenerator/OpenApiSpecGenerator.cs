@@ -954,7 +954,8 @@ using Oproto.Lambda.OpenApi.Attributes;
                 {
                     Name = parameter.Name,
                     TypeSymbol = parameter.Type,
-                    Source = ParameterSource.Query
+                    Source = ParameterSource.Query,
+                    IsRequired = IsQueryParameterRequired(parameter)
                 });
             }
             else if (fromHeaderAttr != null)
@@ -983,6 +984,30 @@ using Oproto.Lambda.OpenApi.Attributes;
         }
 
         return parameters;
+    }
+
+    /// <summary>
+    ///     Determines whether a query parameter is required.
+    ///     It is required when [OpenApiSchema(Required = true)] is set on the parameter, or when it is a
+    ///     non-nullable value type without a default value. Nullable value types, parameters with a default
+    ///     value and reference types stay optional unless the attribute says otherwise.
+    /// </summary>
+    private static bool IsQueryParameterRequired(IParameterSymbol parameter)
+    {
+        var schemaAttribute = parameter.GetAttributes()
+            .FirstOrDefault(a => a.AttributeClass?.Name is "OpenApiSchema" or "OpenApiSchemaAttribute");
+        if (schemaAttribute != null)
+        {
+            var required = schemaAttribute.NamedArguments.FirstOrDefault(na => na.Key == "Required");
+            if (required.Value.Value is true)
+                return true;
+        }
+
+        if (parameter.HasExplicitDefaultValue || parameter.IsOptional)
+            return false;
+
+        return parameter.Type.IsValueType &&
+               parameter.Type.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T;
     }
 
     private bool IsComplexType(ITypeSymbol type)
