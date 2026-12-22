@@ -81,7 +81,7 @@ For detailed documentation, see [Merge Tool Documentation](docs/merge-tool.md).
 
 ## Requirements
 
-- .NET 6.0 or later (compatible with .NET 6, 7, 8, 9, 10+)
+- .NET 8.0 or later (compatible with .NET 8, 9, 10+)
 - [AWS Lambda Annotations](https://github.com/aws/aws-lambda-dotnet/tree/master/Libraries/src/Amazon.Lambda.Annotations) package
 
 The library targets `netstandard2.0` for maximum compatibility.

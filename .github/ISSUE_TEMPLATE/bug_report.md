@@ -28,7 +28,7 @@ If applicable, add a minimal code sample that reproduces the issue:
 
 **Environment (please complete the following information):**
 - OS: [e.g. Windows 11, macOS 13, Ubuntu 22.04]
-- .NET Version: [e.g. .NET 6.0, .NET 8.0]
+- .NET Version: [e.g. .NET 8.0, .NET 10.0]
 - Package Version: [e.g. 1.0.0]
 - IDE: [e.g. Visual Studio 2022, VS Code, Rider]
 

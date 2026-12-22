@@ -4,7 +4,7 @@ This guide will help you get started with Oproto Lambda OpenAPI in your AWS Lamb
 
 ## Prerequisites
 
-- .NET 6.0 or later
+- .NET 8.0 or later
 - AWS Lambda Annotations package
 - An AWS Lambda project
 
