@@ -28,7 +28,9 @@
         <PackageReference Include="Microsoft.OpenApi" Version="1.6.22" />
         <PackageReference Include="Microsoft.OpenApi.Readers" Version="1.6.22" />
         <!-- Docs show Lambda Annotations code, so snippets compile against these -->
-        <PackageReference Include="Amazon.Lambda.Annotations" Version="1.6.1" />
+        <!-- GeneratePathProperty: the tool also runs the Lambda Annotations source generator over each snippet (see GeneratorRunner) -->
+        <PackageReference Include="Amazon.Lambda.Annotations" Version="1.6.1" GeneratePathProperty="true" />
+        <PackageReference Include="Amazon.Lambda.Serialization.SystemTextJson" Version="2.4.4" />
         <PackageReference Include="Amazon.Lambda.Core" Version="2.5.0" />
         <PackageReference Include="Amazon.Lambda.APIGatewayEvents" Version="2.7.0" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.1" />
@@ -42,6 +44,14 @@
         <!-- ReferenceOutputAssembly=true so the tool can instantiate OpenApiSpecGenerator and run it per snippet -->
         <ProjectReference Include="..\..\Oproto.Lambda.OpenApi.SourceGenerator\Oproto.Lambda.OpenApi.SourceGenerator.csproj"
                           ReferenceOutputAssembly="true" />
+    </ItemGroup>
+
+    <!-- Where the Lambda Annotations source generator of the referenced package is, read by GeneratorRunner -->
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+            <_Parameter1>LambdaAnnotationsGenerator</_Parameter1>
+            <_Parameter2>$(PkgAmazon_Lambda_Annotations)/analyzers/dotnet/cs/Amazon.Lambda.Annotations.SourceGenerator.dll</_Parameter2>
+        </AssemblyAttribute>
     </ItemGroup>
 
     <!-- Fixtures are compiled at run time by HarnessBuilder, never by this project -->

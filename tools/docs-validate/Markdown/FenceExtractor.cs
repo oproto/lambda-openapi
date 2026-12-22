@@ -30,14 +30,17 @@ public static class FenceExtractor
     static readonly Regex ListItem = new(@"^[ \t]*([-*+]|\d{1,9}[.)])([ \t]|$)", RegexOptions.Compiled);
     static readonly Regex FlagComment = new(@"^\s*<!--\s*docs-test:\s*(?<flags>.*?)\s*-->\s*$", RegexOptions.Compiled);
 
-    /// <summary>Default scan set: docs/**/*.md, README.md and .kiro/steering/*.md.</summary>
+    /// <summary>Default scan set: docs/**/*.md, README.md, PACKAGE_README.md (the NuGet page) and .kiro/steering/*.md.</summary>
     public static List<string> DefaultFiles(string root)
     {
         var files = new List<string>();
         var docs = Path.Combine(root, "docs");
         if (Directory.Exists(docs)) files.AddRange(Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories));
-        var readme = Path.Combine(root, "README.md");
-        if (File.Exists(readme)) files.Add(readme);
+        foreach (var name in new[] { "README.md", "PACKAGE_README.md" })
+        {
+            var readme = Path.Combine(root, name);
+            if (File.Exists(readme)) files.Add(readme);
+        }
         var steering = Path.Combine(root, ".kiro", "steering");
         if (Directory.Exists(steering)) files.AddRange(Directory.EnumerateFiles(steering, "*.md", SearchOption.TopDirectoryOnly));
         return files.OrderBy(f => f, StringComparer.Ordinal).ToList();
