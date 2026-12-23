@@ -48,6 +48,7 @@ Add the construct to your CDK stack:
 ```csharp
 using Amazon.CDK;
 using Amazon.CDK.AWS.S3;
+using Constructs;
 using Oproto.Lambda.OpenApi.Merge.Cdk;
 
 public class MyStack : Stack

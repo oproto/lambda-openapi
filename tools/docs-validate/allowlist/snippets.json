@@ -76,11 +76,6 @@
       "key": "docs/getting-started.md|15a3c6d5af39",
       "line": 152,
       "detail": "CS0106: The modifier 'public' is not valid for this item"
-    },
-    {
-      "key": "docs/lambda-merge.md|b2064b069ef6",
-      "line": 53,
-      "detail": "CS0246: The type or namespace name 'Construct' could not be found (are you missing a using directive or an assembly reference?)"
     }
   ]
 }
