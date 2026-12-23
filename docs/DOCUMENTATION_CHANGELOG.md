@@ -4,6 +4,13 @@ All notable documentation changes for this project. Use this file to sync docume
 
 ## [Unreleased]
 
+### Added
+
+#### lambda-merge.md
+- CDK construct properties `FunctionName`, `LambdaCodePath`, `StateMachineName` and `DebounceTableName`, a table of the construct's members (`MergeFunction`, `StateMachine`, `DebounceTable`, `OutputBucket`, `FailureAlarm`) and its stack outputs
+- CloudFormation template outputs
+- The bundled Lambda and the minimum `Amazon.CDK.Lib` version (2.279.0)
+
 ### Fixed
 
 Found by `tools/docs-validate`, which compiles the examples against the library and the source generator.
