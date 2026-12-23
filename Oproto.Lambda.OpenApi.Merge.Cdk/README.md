@@ -22,6 +22,9 @@ The package ships the prebuilt merge Lambda (.NET 10 runtime) and copies it to `
 app's output directory, so there is nothing to build or publish. To deploy a Lambda you built yourself, set
 `LambdaCodePath` to its publish directory.
 
+Requires `Amazon.CDK.Lib` 2.279.0 or later. All construct properties, members and stack outputs are listed in the
+[Lambda Merge Tool documentation](https://github.com/oproto/lambda-openapi/blob/main/docs/lambda-merge.md#cdk-construct-properties).
+
 ```csharp
 using Amazon.CDK;
 using Amazon.CDK.AWS.S3;
