@@ -97,17 +97,27 @@ jobs:
           NUMERIC_VERSION="${VERSION%%-*}"
           echo "Packing version: $VERSION (assembly version: $NUMERIC_VERSION)"
 
+          VERSION_PROPS="-p:Version=$VERSION -p:PackageVersion=$VERSION -p:AssemblyVersion=$NUMERIC_VERSION -p:FileVersion=$NUMERIC_VERSION -p:InformationalVersion=$VERSION"
+
+          # Build first, one project at a time. Oproto.Lambda.OpenApi and
+          # Oproto.Lambda.OpenApi.Merge set GeneratePackageOnBuild, so their Pack
+          # target does not build them; a solution-wide pack then races the
+          # builds triggered by project references and fails with NU5026.
+          dotnet build Oproto.Lambda.OpenApi.sln \
+            --configuration Release \
+            --no-restore \
+            /maxcpucount:1 \
+            $VERSION_PROPS
+
           # Packs every packable project in the solution with the same version, so
           # project references become package references with that version.
           dotnet pack Oproto.Lambda.OpenApi.sln \
             --configuration Release \
             --no-restore \
+            --no-build \
+            /maxcpucount:1 \
             --output ./packages \
-            -p:Version="$VERSION" \
-            -p:PackageVersion="$VERSION" \
-            -p:AssemblyVersion="$NUMERIC_VERSION" \
-            -p:FileVersion="$NUMERIC_VERSION" \
-            -p:InformationalVersion="$VERSION"
+            $VERSION_PROPS
 
       - name: Package the merge Lambda for CloudFormation users
         run: |
