@@ -80,6 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Merge crashed on recursive schemas.** Two sources with the same recursive schema (a type that references itself through a property, `items` or `oneOf`/`allOf`/`anyOf`) made `SchemaDeduplicator.AreStructurallyEqual` recurse until the stack overflowed. The reader resolves `$ref` into the referenced object, so such a schema is a cyclic graph. In the merge Lambda this killed the process (`Runtime exited with error: signal: aborted`). The comparison now tracks the pairs it is comparing and treats a pair it reaches again as equal.
+
 - **Merge state machine failed to create** (1.3.0-beta.1). Step Functions rejected the debounce definition: `WaitForDebounce.Seconds` was a quoted number instead of a JSONata expression, and the `InvokeMergeLambda` catch read `$states.error` (the JSONata variable is `$states.errorOutput`). Reads of the debounce item are now guarded with `$exists`, because a JSONata expression that evaluates to undefined fails the state (`States.QueryEvaluationError`), and the item does not exist on the first event and has no `mergeStartTime` before the first merge. The same fixes apply to `openapi-merge.yaml`.
 
 - **Security schemes with more than one function class**

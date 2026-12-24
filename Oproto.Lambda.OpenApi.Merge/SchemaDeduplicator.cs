@@ -181,9 +181,19 @@ public class SchemaDeduplicator
     /// <param name="b">The second schema.</param>
     /// <returns>True if the schemas are structurally equivalent.</returns>
     public static bool AreStructurallyEqual(OpenApiSchema? a, OpenApiSchema? b)
+        => AreStructurallyEqual(a, b, new HashSet<(OpenApiSchema, OpenApiSchema)>(SchemaPairComparer.Instance));
+
+    // The reader resolves $ref into the referenced schema object, so a recursive type (a tree node whose children are
+    // nodes, a type that references itself through allOf/oneOf) is a cyclic object graph. A pair that is already being
+    // compared further up the stack is assumed equal: any difference is found on the path that is still open.
+    private static bool AreStructurallyEqual(
+        OpenApiSchema? a,
+        OpenApiSchema? b,
+        HashSet<(OpenApiSchema, OpenApiSchema)> inProgress)
     {
         if (ReferenceEquals(a, b)) return true;
         if (a == null || b == null) return false;
+        if (!inProgress.Add((a, b))) return true;
 
         // Compare basic properties
         if (a.Type != b.Type) return false;
@@ -229,21 +239,21 @@ public class SchemaDeduplicator
         if (!AreReferencesEqual(a.Reference, b.Reference)) return false;
 
         // Compare items (for arrays)
-        if (!AreStructurallyEqual(a.Items, b.Items)) return false;
+        if (!AreStructurallyEqual(a.Items, b.Items, inProgress)) return false;
 
         // Compare properties
-        if (!ArePropertiesEqual(a.Properties, b.Properties)) return false;
+        if (!ArePropertiesEqual(a.Properties, b.Properties, inProgress)) return false;
 
         // Compare additionalProperties
-        if (!AreStructurallyEqual(a.AdditionalProperties, b.AdditionalProperties)) return false;
+        if (!AreStructurallyEqual(a.AdditionalProperties, b.AdditionalProperties, inProgress)) return false;
 
         // Compare allOf, oneOf, anyOf
-        if (!AreSchemaListsEqual(a.AllOf, b.AllOf)) return false;
-        if (!AreSchemaListsEqual(a.OneOf, b.OneOf)) return false;
-        if (!AreSchemaListsEqual(a.AnyOf, b.AnyOf)) return false;
+        if (!AreSchemaListsEqual(a.AllOf, b.AllOf, inProgress)) return false;
+        if (!AreSchemaListsEqual(a.OneOf, b.OneOf, inProgress)) return false;
+        if (!AreSchemaListsEqual(a.AnyOf, b.AnyOf, inProgress)) return false;
 
         // Compare not
-        if (!AreStructurallyEqual(a.Not, b.Not)) return false;
+        if (!AreStructurallyEqual(a.Not, b.Not, inProgress)) return false;
 
         return true;
     }
@@ -286,7 +296,8 @@ public class SchemaDeduplicator
 
     private static bool ArePropertiesEqual(
         IDictionary<string, OpenApiSchema>? a,
-        IDictionary<string, OpenApiSchema>? b)
+        IDictionary<string, OpenApiSchema>? b,
+        HashSet<(OpenApiSchema, OpenApiSchema)> inProgress)
     {
         if (ReferenceEquals(a, b)) return true;
         if (a == null || b == null) return (a == null || a.Count == 0) && (b == null || b.Count == 0);
@@ -295,12 +306,15 @@ public class SchemaDeduplicator
         foreach (var kvp in a)
         {
             if (!b.TryGetValue(kvp.Key, out var bValue)) return false;
-            if (!AreStructurallyEqual(kvp.Value, bValue)) return false;
+            if (!AreStructurallyEqual(kvp.Value, bValue, inProgress)) return false;
         }
         return true;
     }
 
-    private static bool AreSchemaListsEqual(IList<OpenApiSchema>? a, IList<OpenApiSchema>? b)
+    private static bool AreSchemaListsEqual(
+        IList<OpenApiSchema>? a,
+        IList<OpenApiSchema>? b,
+        HashSet<(OpenApiSchema, OpenApiSchema)> inProgress)
     {
         if (ReferenceEquals(a, b)) return true;
         if (a == null || b == null) return (a == null || a.Count == 0) && (b == null || b.Count == 0);
@@ -308,8 +322,20 @@ public class SchemaDeduplicator
 
         for (int i = 0; i < a.Count; i++)
         {
-            if (!AreStructurallyEqual(a[i], b[i])) return false;
+            if (!AreStructurallyEqual(a[i], b[i], inProgress)) return false;
         }
         return true;
+    }
+
+    private sealed class SchemaPairComparer : IEqualityComparer<(OpenApiSchema, OpenApiSchema)>
+    {
+        public static readonly SchemaPairComparer Instance = new();
+
+        public bool Equals((OpenApiSchema, OpenApiSchema) x, (OpenApiSchema, OpenApiSchema) y)
+            => ReferenceEquals(x.Item1, y.Item1) && ReferenceEquals(x.Item2, y.Item2);
+
+        public int GetHashCode((OpenApiSchema, OpenApiSchema) pair)
+            => unchecked((System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(pair.Item1) * 397)
+                ^ System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(pair.Item2));
     }
 }
