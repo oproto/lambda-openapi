@@ -26,7 +26,7 @@
         "bucket": "{% $states.input.bucket %}",
         "eventTime": "{% $states.input.eventTime %}",
         "exists": "{% $exists($states.result.Item) %}",
-        "existingExecutionId": "{% $states.result.Item.executionId.S %}"
+        "existingExecutionId": "{% $exists($states.result.Item) ? $states.result.Item.executionId.S : null %}"
       },
       "Next": "BranchOnExisting"
     },
@@ -76,7 +76,7 @@
     },
     "WaitForDebounce": {
       "Type": "Wait",
-      "Seconds": "${DebounceSeconds}",
+      "Seconds": "{% ${DebounceSeconds} %}",
       "Next": "CheckForNewerEvents"
     },
     "CheckForNewerEvents": {
@@ -91,9 +91,9 @@
       "Output": {
         "prefix": "{% $states.input.prefix %}",
         "bucket": "{% $states.input.bucket %}",
-        "isOwner": "{% $states.result.Item.executionId.S = $states.context.Execution.Id %}",
-        "lastEventTime": "{% $states.result.Item.lastEventTime.S %}",
-        "mergeStartTime": "{% $states.result.Item.mergeStartTime.S %}"
+        "isOwner": "{% $exists($states.result.Item) and $states.result.Item.executionId.S = $states.context.Execution.Id %}",
+        "lastEventTime": "{% $exists($states.result.Item.lastEventTime) ? $states.result.Item.lastEventTime.S : null %}",
+        "mergeStartTime": "{% $exists($states.result.Item.mergeStartTime) ? $states.result.Item.mergeStartTime.S : null %}"
       },
       "Next": "BranchOnOwnership"
     },
@@ -157,7 +157,7 @@
             "prefix": "{% $states.input.prefix %}",
             "bucket": "{% $states.input.bucket %}",
             "mergeStartTime": "{% $states.input.mergeStartTime %}",
-            "mergeError": "{% $states.error %}"
+            "mergeError": "{% $states.errorOutput %}"
           }
         }
       ]
@@ -175,8 +175,8 @@
         "prefix": "{% $states.input.prefix %}",
         "bucket": "{% $states.input.bucket %}",
         "mergeStartTime": "{% $states.input.mergeStartTime %}",
-        "lastEventTime": "{% $states.result.Item.lastEventTime.S %}",
-        "hasNewerEvents": "{% $toMillis($states.result.Item.lastEventTime.S) > $toMillis($states.input.mergeStartTime) %}"
+        "lastEventTime": "{% $exists($states.result.Item.lastEventTime) ? $states.result.Item.lastEventTime.S : null %}",
+        "hasNewerEvents": "{% $exists($states.result.Item.lastEventTime) and $toMillis($states.result.Item.lastEventTime.S) > $toMillis($states.input.mergeStartTime) %}"
       },
       "Next": "BranchOnPostMergeEvents"
     },

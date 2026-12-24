@@ -80,6 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Merge state machine failed to create** (1.3.0-beta.1). Step Functions rejected the debounce definition: `WaitForDebounce.Seconds` was a quoted number instead of a JSONata expression, and the `InvokeMergeLambda` catch read `$states.error` (the JSONata variable is `$states.errorOutput`). Reads of the debounce item are now guarded with `$exists`, because a JSONata expression that evaluates to undefined fails the state (`States.QueryEvaluationError`), and the item does not exist on the first event and has no `mergeStartTime` before the first merge. The same fixes apply to `openapi-merge.yaml`.
+
 - **Security schemes with more than one function class**
   - A project with two or more function classes generated no `components.securitySchemes`: merging the per-class documents kept only the schemas. Operations still carried their security requirements, which then referenced undefined schemes
   - Security schemes from `[assembly: OpenApiSecurityScheme]` are now kept for any number of function classes
