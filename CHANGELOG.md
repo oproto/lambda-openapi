@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **External schemas in the merge.** A source can reference a schema that another source defines by listing its name in the document-level extension `x-external-schemas`. The merge requires exactly one definition (owners that agree count as one), never renames the name, drops the extension from the output and fails with the schema and source names when there is no owner or the owners differ. `MergeResult.ExternalSchemas` and `merge --verbose` show the owner and consumers. `OpenApiDocumentReader.Read` loads a document that references an external schema, and the merge tool and merge Lambda use it. Part of `.kiro/specs/external-schemas/design.md` (phase 2); the generator does not emit the extension yet
+
 - **Lambda Merge Tool**
   - New `Oproto.Lambda.OpenApi.Merge.Lambda` package for AWS Lambda-based OpenAPI merging
   - Automatic merging triggered by S3 events (object created, modified, or deleted)

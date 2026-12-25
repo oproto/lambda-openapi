@@ -310,8 +310,7 @@ public class MergeFunction
                 return null;
             }
 
-            var reader = new OpenApiStringReader();
-            var document = reader.Read(content, out var diagnostic);
+            var document = OpenApiDocumentReader.Read(content, out var diagnostic);
 
             if (diagnostic.Errors.Count > 0)
             {
