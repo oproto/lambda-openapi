@@ -334,6 +334,7 @@ The merge operation fails with an error when schema conflicts are detected.
 - Schemas with identical names and structures are deduplicated (only one copy appears)
 - Schemas with identical names but different structures are handled according to the conflict strategy
 - All `$ref` references are updated when schemas are renamed
+- Every `$ref` of the merged document must point to a component the merged document contains. The merge copies schemas and security schemes only, so a source that references another component kind (for example `#/components/parameters/PageSize`) fails the merge, and so does a reference to a schema that no source defines. The error names the reference and where it is used, and nothing is written
 
 ### Security Schemes
 
@@ -363,7 +364,7 @@ The merge operation fails with an error when schema conflicts are detected.
 |------|---------|
 | 0 | Success (may have warnings) |
 | 1 | Configuration error (missing file, invalid JSON, missing required fields) |
-| 2 | Merge error (schema conflict with `fail` strategy) |
+| 2 | Merge error (schema conflict with `fail` strategy, or a `$ref` without a matching component) |
 | 3 | Input validation error (invalid OpenAPI spec) |
 
 ### Common Errors
@@ -407,6 +408,14 @@ Error: Schema conflict: 'Response' is defined differently in 'Users Service' and
 ```
 
 When using `--schema-conflict fail`, any schema naming conflict causes the merge to fail.
+
+#### Reference without a component
+
+```
+Error: #/components/parameters/PageSize is referenced at #/paths/~1orders/get/parameters/0 but not defined
+```
+
+The merged document refers to a component that it does not contain. Inline the component in the source, or define it as a schema. The location is a JSON pointer, where `~1` stands for `/`.
 
 ## Programmatic Usage
 

@@ -115,7 +115,10 @@ public class OpenApiMerger
         // Phase 6: Sort for deterministic output
         OpenApiDocumentSorter.Sort(mergedDocument);
 
-        return new MergeResult(mergedDocument, warnings, success: true);
+        // Phase 7: Every reference of the merged document must point to a component it contains
+        var errors = ReferenceChecker.FindUnresolved(mergedDocument);
+
+        return new MergeResult(mergedDocument, warnings, success: true, errors);
     }
 
     private static OpenApiInfo CreateInfo(MergeInfoConfiguration infoConfig)

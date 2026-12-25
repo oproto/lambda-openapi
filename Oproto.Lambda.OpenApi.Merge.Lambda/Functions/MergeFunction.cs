@@ -137,6 +137,12 @@ public class MergeFunction
 
             if (!mergeResult.Success)
             {
+                foreach (var error in mergeResult.Errors)
+                {
+                    _logger.LogError("Merge error: {Error}", error);
+                    warnings.Add($"Error: {error}");
+                }
+
                 return CreateErrorResponse(
                     "Merge operation failed",
                     stopwatch.ElapsedMilliseconds,

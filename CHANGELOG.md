@@ -74,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Multiple class-level tags are supported
 
 ### Changed
+- **The merge fails when the merged document has a `$ref` without a matching component.** The merge copies schemas and security schemes only, so a source that used `components.parameters`, `responses`, `requestBodies` or another component kind produced an invalid document without a message, and so did a reference to a schema that no source defines. `MergeResult.Errors` lists each reference once with its location, `MergeResult.Success` is false, the merge tool exits with code 2 and writes nothing, and the merge Lambda returns a failed response with the errors in its messages.
 
 - `OpenApiMerger.Merge()` now returns sorted documents for deterministic output
 - Source generator now sorts all collections before serialization
