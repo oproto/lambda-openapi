@@ -28,6 +28,7 @@ This document provides a comprehensive reference for all attributes available in
 
 ### Type Attributes
 - [OpenApiExternalAttribute](#openapiexternalattribute) - Reference a schema that another source defines
+- [OpenApiSchemaSetAttribute](#openapischemasetattribute) - Define the external schemas in this project
 
 ---
 
@@ -1275,7 +1276,45 @@ namespace Shared.Models
 ### Notes
 
 - A nullable external property is a plain `$ref`; `nullable` is not written beside it.
-- A project that should define the schema itself must not mark the type external. A way to emit the definition from the owning project is planned.
+- The definition comes from a project with [`OpenApiSchemaSetAttribute`](#openapischemasetattribute). A project that defines a type in its own specification must not mark that type external, unless it is also a schema set.
+
+---
+
+## OpenApiSchemaSetAttribute
+
+Makes the specification of the project define the external schemas. Use it in the one project that owns the shared models, so the services that reference them with [`OpenApiExternalAttribute`](#openapiexternalattribute) have a source that defines them.
+
+**Namespace:** `Oproto.Lambda.OpenApi.Attributes`
+
+**Target Types:** `Assembly`
+
+### What the specification contains
+
+The generator adds the schema of every non-generic external type that the project can see:
+
+- types of the project and of the referenced assemblies that carry `[OpenApiExternal]`
+- types that the project lists with `[assembly: OpenApiExternalType(typeof(...))]`
+
+Types that these use are defined as usual, another external type is a `$ref` to its own definition, and `x-external-schemas` does not list the names, because this document is their owner. A generic external type is not defined, because it has no single schema.
+
+The project needs no functions. Its specification has no paths, and the merge takes it like the specification of any other source.
+
+### Usage Example
+
+```csharp
+using Oproto.Lambda.OpenApi.Attributes;
+
+[assembly: OpenApiSchemaSet]
+[assembly: OpenApiExternalType(typeof(Shared.Models.Contact))]
+
+namespace Shared.Models
+{
+    public class Contact
+    {
+        public string Email { get; set; }
+    }
+}
+```
 
 ---
 

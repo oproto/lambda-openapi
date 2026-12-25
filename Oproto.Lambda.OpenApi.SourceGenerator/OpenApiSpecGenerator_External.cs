@@ -26,7 +26,9 @@ public partial class OpenApiSpecGenerator
         if (typeSymbol is not INamedTypeSymbol namedType || !TryGetExternalName(namedType, out var name))
             return null;
 
-        _externalSchemas.Add(name);
+        // A schema set defines the type in this document, so the reference is not an external one
+        if (!_schemaSetTypes.Contains(namedType.OriginalDefinition))
+            _externalSchemas.Add(name);
 
         return new OpenApiSchema
         {
@@ -106,5 +108,103 @@ public partial class OpenApiSpecGenerator
             names.Add(new OpenApiString(name));
 
         document.Extensions[ExternalSchemasExtension] = names;
+    }
+
+    /// <summary>
+    ///     Types that the schema set of this project defines.
+    /// </summary>
+    private readonly HashSet<ISymbol> _schemaSetTypes = new(SymbolEqualityComparer.Default);
+
+    private static bool HasSchemaSet(Compilation? compilation) =>
+        compilation != null
+        && compilation.Assembly.GetAttributes()
+            .Any(a => a.AttributeClass?.Name is "OpenApiSchemaSetAttribute" or "OpenApiSchemaSet");
+
+    /// <summary>
+    ///     Adds the definition of every external type the project can see to the document and takes the names out of
+    ///     <c>x-external-schemas</c>, because this document is their owner.
+    /// </summary>
+    private void AddSchemaSet(OpenApiDocument document, Compilation compilation)
+    {
+        _currentCompilation = compilation;
+
+        var types = FindSchemaSetTypes(compilation);
+        foreach (var type in types)
+            _schemaSetTypes.Add(type);
+
+        document.Components ??= new OpenApiComponents();
+        document.Components.Schemas ??= new Dictionary<string, OpenApiSchema>();
+
+        foreach (var type in types)
+        {
+            if (!TryGetExternalName(type, out var name))
+                continue;
+
+            document.Components.Schemas[name] = IsSimpleType(type)
+                ? CreateSimpleTypeSchema(type)
+                : CreateComplexTypeSchema(type);
+        }
+
+        // Types that the definitions use are added to the shared components as the schemas are built
+        foreach (var schema in _components.Schemas)
+        {
+            if (!document.Components.Schemas.ContainsKey(schema.Key))
+                document.Components.Schemas[schema.Key] = schema.Value;
+        }
+
+        // The references that point to a type defined here are not external for this document
+        var remaining = _externalSchemas
+            .Where(n => !document.Components.Schemas.ContainsKey(n))
+            .ToList();
+        _externalSchemas.Clear();
+        foreach (var name in remaining)
+            _externalSchemas.Add(name);
+
+        document.Extensions.Remove(ExternalSchemasExtension);
+        ApplyExternalSchemasExtension(document);
+
+        SortDocument(document);
+    }
+
+    private List<INamedTypeSymbol> FindSchemaSetTypes(Compilation compilation)
+    {
+        var found = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
+
+        void Add(INamedTypeSymbol type)
+        {
+            if (!type.IsGenericType)
+                found[type.ToDisplayString()] = type;
+        }
+
+        void Visit(INamespaceSymbol ns, bool publicOnly)
+        {
+            foreach (var member in ns.GetMembers())
+            {
+                if (member is INamespaceSymbol child)
+                {
+                    Visit(child, publicOnly);
+                }
+                else if (member is INamedTypeSymbol type
+                         && (!publicOnly || type.DeclaredAccessibility == Accessibility.Public)
+                         && type.GetAttributes().Any(a => a.AttributeClass?.Name is "OpenApiExternalAttribute" or "OpenApiExternal"))
+                {
+                    Add(type);
+                }
+            }
+        }
+
+        Visit(compilation.Assembly.GlobalNamespace, publicOnly: false);
+
+        // Only an assembly that uses this library can carry the attribute
+        foreach (var assembly in compilation.SourceModule.ReferencedAssemblySymbols)
+        {
+            if (assembly.Modules.Any(m => m.ReferencedAssemblies.Any(r => r.Name == "Oproto.Lambda.OpenApi")))
+                Visit(assembly.GlobalNamespace, publicOnly: true);
+        }
+
+        foreach (var type in GetAssemblyExternalTypes().Keys.OfType<INamedTypeSymbol>())
+            Add(type);
+
+        return found.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => f.Value).ToList();
     }
 }

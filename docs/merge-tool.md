@@ -360,7 +360,7 @@ A source can reference a schema that another source defines, so a shared model s
 }
 ```
 
-- The owner of a name is a source that defines `components.schemas.Contact` and does not list it as external. A source that only holds the shared schemas needs no paths.
+- The owner of a name is a source that defines `components.schemas.Contact` and does not list it as external. A source that only holds the shared schemas needs no paths. A project with `[assembly: OpenApiSchemaSet]` generates such a source (see [OpenApiSchemaSetAttribute](attributes.md#openapischemasetattribute)).
 - Exactly one definition must exist. Owners that define the schema the same way count as one. If no source defines it, or the owners differ, the merge fails and names the schema and the sources.
 - An external name is never renamed, whatever the conflict strategy is. A copy of the schema inside a source that lists it as external is ignored in favor of the owner's.
 - `x-external-schemas` is not copied into the merged document.
