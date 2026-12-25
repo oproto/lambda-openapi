@@ -1886,6 +1886,10 @@ using Oproto.Lambda.OpenApi.Attributes;
             property.Name.Equals("EqualityContract", StringComparison.OrdinalIgnoreCase))
             return false;
 
+        // Static members are not part of an instance's data contract (e.g. Optional<T>.Undefined)
+        if (property.IsStatic)
+            return false;
+
         // Add any other exclusions here
 
         return true;

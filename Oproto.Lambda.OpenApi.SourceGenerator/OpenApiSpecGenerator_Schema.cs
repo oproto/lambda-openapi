@@ -76,7 +76,7 @@ public partial class OpenApiSpecGenerator
             return new OpenApiSchema
             {
                 Type = "object",
-                Reference = new OpenApiReference { Type = ReferenceType.Schema, Id = namedType.Name }
+                Reference = new OpenApiReference { Type = ReferenceType.Schema, Id = GetSchemaName(namedType) }
             };
 
         return CreateSchemaInternal(typeSymbol, null);
@@ -129,7 +129,7 @@ public partial class OpenApiSpecGenerator
             // Add to components if it's a named type
             if (!string.IsNullOrEmpty(complexType.Name))
             {
-                _components.Schemas[complexType.Name] = schema;
+                _components.Schemas[GetSchemaName(complexType)] = schema;
 
                 // Only return reference if we've seen this type more than once
                 if (_processedTypes[typeSymbol] > 1)
@@ -141,7 +141,7 @@ public partial class OpenApiSpecGenerator
                             {
                                 Reference = new OpenApiReference
                                 {
-                                    Type = ReferenceType.Schema, Id = complexType.Name
+                                    Type = ReferenceType.Schema, Id = GetSchemaName(complexType)
                                 }
                             }
                         },
@@ -283,5 +283,21 @@ public partial class OpenApiSpecGenerator
             ApplySchemaAttributes(schema, memberSymbol);
 
         return true;
+    }
+
+    /// <summary>
+    ///     Gets the components/schemas name of a type. A constructed generic type includes its type
+    ///     arguments (Optional&lt;decimal&gt; becomes OptionalOfDecimal), so two constructions of the
+    ///     same generic definition do not overwrite each other.
+    /// </summary>
+    private static string GetSchemaName(ITypeSymbol typeSymbol)
+    {
+        if (typeSymbol is IArrayTypeSymbol array)
+            return GetSchemaName(array.ElementType) + "Array";
+
+        if (typeSymbol is INamedTypeSymbol { IsGenericType: true, TypeArguments.Length: > 0 } named)
+            return named.Name + "Of" + string.Join("And", named.TypeArguments.Select(GetSchemaName));
+
+        return typeSymbol.Name;
     }
 }
