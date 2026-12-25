@@ -202,6 +202,7 @@ using Oproto.Lambda.OpenApi.Attributes;
 
             // Apply tag groups extension
             ApplyTagGroupsExtension(emptyDoc, tagGroups);
+            ApplyExternalSchemasExtension(emptyDoc);
 
             // Sort for deterministic output
             return SortDocument(emptyDoc);
@@ -226,6 +227,7 @@ using Oproto.Lambda.OpenApi.Attributes;
 
             // Apply tag groups extension
             ApplyTagGroupsExtension(doc, tagGroups);
+            ApplyExternalSchemasExtension(doc);
 
             // Sort for deterministic output
             return SortDocument(doc);
@@ -279,6 +281,7 @@ using Oproto.Lambda.OpenApi.Attributes;
 
         // Apply tag groups extension
         ApplyTagGroupsExtension(mergedDoc, tagGroups);
+        ApplyExternalSchemasExtension(mergedDoc);
 
         // Sort for deterministic output
         return SortDocument(mergedDoc);

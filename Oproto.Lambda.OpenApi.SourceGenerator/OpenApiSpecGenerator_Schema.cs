@@ -49,6 +49,11 @@ public partial class OpenApiSpecGenerator
         if (TryCreateDictionarySchema(typeSymbol, memberSymbol, out var dictionarySchema))
             return dictionarySchema;
 
+        // An external type is only referenced; another source defines it
+        var externalSchema = TryCreateExternalSchema(typeSymbol);
+        if (externalSchema != null)
+            return externalSchema;
+
         // If we've already processed this type and it's a complex type, return a reference
         if (!_processedTypes.TryGetValue(typeSymbol, out var count))
         {
@@ -290,14 +295,14 @@ public partial class OpenApiSpecGenerator
     ///     arguments (Optional&lt;decimal&gt; becomes OptionalOfDecimal), so two constructions of the
     ///     same generic definition do not overwrite each other.
     /// </summary>
-    private static string GetSchemaName(ITypeSymbol typeSymbol)
+    private static string GetSchemaName(ITypeSymbol typeSymbol, string baseName = null)
     {
         if (typeSymbol is IArrayTypeSymbol array)
             return GetSchemaName(array.ElementType) + "Array";
 
         if (typeSymbol is INamedTypeSymbol { IsGenericType: true, TypeArguments.Length: > 0 } named)
-            return named.Name + "Of" + string.Join("And", named.TypeArguments.Select(GetSchemaName));
+            return (baseName ?? named.Name) + "Of" + string.Join("And", named.TypeArguments.Select(a => GetSchemaName(a)));
 
-        return typeSymbol.Name;
+        return baseName ?? typeSymbol.Name;
     }
 }
