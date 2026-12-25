@@ -25,6 +25,11 @@ public class MergeResult
     public IReadOnlyList<string> Errors { get; }
 
     /// <summary>
+    /// The external schemas of the merge: the schemas that some sources reference and another source defines.
+    /// </summary>
+    public IReadOnlyList<ExternalSchemaInfo> ExternalSchemas { get; }
+
+    /// <summary>
     /// Whether the merge completed successfully (may still have warnings).
     /// </summary>
     public bool Success { get; }
@@ -36,15 +41,18 @@ public class MergeResult
     /// <param name="warnings">Warnings generated during the merge process.</param>
     /// <param name="success">Whether the merge completed successfully. Forced to false when there are errors.</param>
     /// <param name="errors">Errors that make the merged document unusable.</param>
+    /// <param name="externalSchemas">The external schemas of the merge.</param>
     public MergeResult(
         OpenApiDocument document,
         IReadOnlyList<MergeWarning>? warnings = null,
         bool success = true,
-        IReadOnlyList<string>? errors = null)
+        IReadOnlyList<string>? errors = null,
+        IReadOnlyList<ExternalSchemaInfo>? externalSchemas = null)
     {
         Document = document ?? throw new ArgumentNullException(nameof(document));
         Warnings = warnings ?? Array.Empty<MergeWarning>();
         Errors = errors ?? Array.Empty<string>();
+        ExternalSchemas = externalSchemas ?? Array.Empty<ExternalSchemaInfo>();
         Success = success && Errors.Count == 0;
     }
 }

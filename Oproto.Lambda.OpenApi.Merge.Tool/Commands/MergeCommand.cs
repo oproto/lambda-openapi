@@ -149,6 +149,15 @@ public class MergeCommand : Command
                 Console.Error.WriteLine($"Warning: {warning}");
             }
 
+            if (verbose)
+            {
+                foreach (var external in result.ExternalSchemas)
+                {
+                    var owner = external.Owner ?? "no source";
+                    Console.WriteLine($"External schema {external.Name}: defined by {owner}, used by {string.Join(", ", external.Consumers)}");
+                }
+            }
+
             if (!result.Success)
             {
                 foreach (var error in result.Errors)
@@ -482,18 +491,17 @@ public class MergeCommand : Command
                 Console.WriteLine($"  Loading: {path}");
         }
 
-        using var stream = File.OpenRead(expandedPath);
-        var reader = new OpenApiStreamReader();
-        var result = await reader.ReadAsync(stream);
+        var json = await File.ReadAllTextAsync(expandedPath);
+        var document = OpenApiDocumentReader.Read(json, out var diagnostic);
 
-        if (result.OpenApiDiagnostic.Errors.Count > 0)
+        if (diagnostic.Errors.Count > 0)
         {
-            var errorMessages = result.OpenApiDiagnostic.Errors.Select(e => $"  - {e.Message}");
+            var errorMessages = diagnostic.Errors.Select(e => $"  - {e.Message}");
             var errors = string.Join(Environment.NewLine, errorMessages);
             throw new OpenApiValidationException($"Invalid OpenAPI specification in {path}:{Environment.NewLine}{errors}");
         }
 
-        return result.OpenApiDocument;
+        return document;
     }
 
     private static async Task<bool> WriteOpenApiDocumentAsync(OpenApiDocument document, string outputPath, bool verbose, bool force)

@@ -13,9 +13,13 @@ internal static class ReferenceChecker
     /// <summary>
     /// Returns one message for each distinct reference without a matching component.
     /// </summary>
-    public static IReadOnlyList<string> FindUnresolved(OpenApiDocument document)
+    /// <param name="document">The merged document.</param>
+    /// <param name="ignoredSchemas">Schema names that are already reported by another check.</param>
+    public static IReadOnlyList<string> FindUnresolved(
+        OpenApiDocument document,
+        ISet<string>? ignoredSchemas = null)
     {
-        var visitor = new UnresolvedReferenceVisitor(document.Components);
+        var visitor = new UnresolvedReferenceVisitor(document.Components, ignoredSchemas);
         new OpenApiWalker(visitor).Walk(document);
         return visitor.Unresolved;
     }
@@ -23,11 +27,13 @@ internal static class ReferenceChecker
     private sealed class UnresolvedReferenceVisitor : OpenApiVisitorBase
     {
         private readonly OpenApiComponents? _components;
+        private readonly ISet<string>? _ignoredSchemas;
         private readonly HashSet<string> _seen = new();
 
-        public UnresolvedReferenceVisitor(OpenApiComponents? components)
+        public UnresolvedReferenceVisitor(OpenApiComponents? components, ISet<string>? ignoredSchemas)
         {
             _components = components;
+            _ignoredSchemas = ignoredSchemas;
         }
 
         public List<string> Unresolved { get; } = new();
@@ -36,6 +42,9 @@ internal static class ReferenceChecker
         {
             var reference = referenceable.Reference;
             if (reference?.Id == null || reference.IsExternal || Exists(reference))
+                return;
+
+            if (reference.Type == ReferenceType.Schema && _ignoredSchemas != null && _ignoredSchemas.Contains(reference.Id))
                 return;
 
             var target = $"#/components/{ComponentsKey(reference.Type)}/{reference.Id}";

@@ -43,6 +43,13 @@ public class OpenApiMerger
             Tags = new List<OpenApiTag>()
         };
 
+        // Phase 0: Resolve external schemas, which some sources reference and one source defines
+        var errors = new List<string>();
+        var externalSchemas = ResolveExternalSchemas(documentList, errors);
+        var externalBySource = documentList.ToDictionary(
+            d => GetSourceName(d.Source),
+            d => new HashSet<string>(ExternalSchemas.Declared(d.Document), StringComparer.Ordinal));
+
         // Phase 1: Collect and deduplicate schemas from all sources
         var schemaDeduplicator = new SchemaDeduplicator(config.SchemaConflict);
         foreach (var (source, document) in documentList)
@@ -52,6 +59,12 @@ public class OpenApiMerger
             {
                 foreach (var schema in document.Components.Schemas)
                 {
+                    // A source that declares the schema as external only references it
+                    if (externalBySource[sourceName].Contains(schema.Key))
+                    {
+                        continue;
+                    }
+
                     var (_, warning) = schemaDeduplicator.AddSchema(schema.Key, schema.Value, sourceName);
                     if (warning != null)
                     {
@@ -116,9 +129,65 @@ public class OpenApiMerger
         OpenApiDocumentSorter.Sort(mergedDocument);
 
         // Phase 7: Every reference of the merged document must point to a component it contains
-        var errors = ReferenceChecker.FindUnresolved(mergedDocument);
+        var alreadyReported = new HashSet<string>(
+            externalSchemas.Where(e => e.Owner == null).Select(e => e.Name),
+            StringComparer.Ordinal);
+        errors.AddRange(ReferenceChecker.FindUnresolved(mergedDocument, alreadyReported));
 
-        return new MergeResult(mergedDocument, warnings, success: true, errors);
+        return new MergeResult(mergedDocument, warnings, success: true, errors, externalSchemas);
+    }
+
+    /// <summary>
+    /// Finds the owner of every external schema and reports the schemas without exactly one definition.
+    /// </summary>
+    /// <remarks>
+    /// The owners of a name are the sources that define it and do not declare it external. All owners must define it
+    /// the same way. The name is never renamed, so every source that references it gets the same schema.
+    /// </remarks>
+    private static IReadOnlyList<ExternalSchemaInfo> ResolveExternalSchemas(
+        List<(SourceConfiguration Source, OpenApiDocument Document)> documents,
+        List<string> errors)
+    {
+        var declared = documents
+            .Select(d => (Name: GetSourceName(d.Source), Document: d.Document, External: ExternalSchemas.Declared(d.Document)))
+            .ToList();
+
+        var names = declared.SelectMany(d => d.External).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal);
+        var result = new List<ExternalSchemaInfo>();
+
+        foreach (var name in names)
+        {
+            var consumers = declared.Where(d => d.External.Contains(name)).Select(d => d.Name).ToList();
+            var owners = declared
+                .Where(d => !d.External.Contains(name)
+                            && d.Document.Components?.Schemas != null
+                            && d.Document.Components.Schemas.ContainsKey(name))
+                .ToList();
+
+            if (owners.Count == 0)
+            {
+                errors.Add($"External schema '{name}' is referenced by {string.Join(", ", consumers.Select(c => $"'{c}'"))} but no source defines it");
+                result.Add(new ExternalSchemaInfo(name, null, consumers));
+                continue;
+            }
+
+            var first = owners[0];
+            var different = owners
+                .Skip(1)
+                .Where(o => !SchemaDeduplicator.AreStructurallyEqual(
+                    first.Document.Components.Schemas[name],
+                    o.Document.Components.Schemas[name]))
+                .ToList();
+
+            if (different.Count > 0)
+            {
+                errors.Add($"External schema '{name}' is defined differently by {string.Join(", ", owners.Select(o => $"'{o.Name}'"))}");
+            }
+
+            result.Add(new ExternalSchemaInfo(name, first.Name, consumers));
+        }
+
+        return result;
     }
 
     private static OpenApiInfo CreateInfo(MergeInfoConfiguration infoConfig)

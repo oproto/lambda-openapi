@@ -336,6 +336,38 @@ The merge operation fails with an error when schema conflicts are detected.
 - All `$ref` references are updated when schemas are renamed
 - Every `$ref` of the merged document must point to a component the merged document contains. The merge copies schemas and security schemes only, so a source that references another component kind (for example `#/components/parameters/PageSize`) fails the merge, and so does a reference to a schema that no source defines. The error names the reference and where it is used, and nothing is written
 
+### External schemas
+
+A source can reference a schema that another source defines, so a shared model such as `Contact` is defined once. The referencing source lists the name in the document-level extension `x-external-schemas`:
+
+```json
+{
+  "openapi": "3.0.1",
+  "info": { "title": "orders", "version": "1.0" },
+  "x-external-schemas": [ "Contact" ],
+  "paths": {
+    "/orders": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Contact" } } }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+- The owner of a name is a source that defines `components.schemas.Contact` and does not list it as external. A source that only holds the shared schemas needs no paths.
+- Exactly one definition must exist. Owners that define the schema the same way count as one. If no source defines it, or the owners differ, the merge fails and names the schema and the sources.
+- An external name is never renamed, whatever the conflict strategy is. A copy of the schema inside a source that lists it as external is ignored in favor of the owner's.
+- `x-external-schemas` is not copied into the merged document.
+- The merge tool with `--verbose` prints the owner and the consumers of each external schema. `MergeResult.ExternalSchemas` has the same information.
+
+The reference of a source that lists an external name is not valid on its own, so read such documents with `OpenApiDocumentReader.Read` instead of `OpenApiStringReader`. The merge tool and the merge Lambda do this already. The reader adds an empty schema for each listed name, and the merge replaces it with the owner's schema.
+
 ### Security Schemes
 
 - All unique security schemes from all sources are combined
@@ -364,7 +396,7 @@ The merge operation fails with an error when schema conflicts are detected.
 |------|---------|
 | 0 | Success (may have warnings) |
 | 1 | Configuration error (missing file, invalid JSON, missing required fields) |
-| 2 | Merge error (schema conflict with `fail` strategy, or a `$ref` without a matching component) |
+| 2 | Merge error (schema conflict with `fail` strategy, a `$ref` without a matching component, or an external schema without exactly one definition) |
 | 3 | Input validation error (invalid OpenAPI spec) |
 
 ### Common Errors
