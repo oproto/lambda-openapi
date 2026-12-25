@@ -149,6 +149,17 @@ public class MergeCommand : Command
                 Console.Error.WriteLine($"Warning: {warning}");
             }
 
+            if (!result.Success)
+            {
+                foreach (var error in result.Errors)
+                {
+                    Console.Error.WriteLine($"Error: {error}");
+                }
+
+                Console.Error.WriteLine($"Merge failed with {result.Errors.Count} error(s). Nothing was written.");
+                return 2;
+            }
+
             // Write output file
             var outputPath = mergeConfig.Output;
             if (verbose)

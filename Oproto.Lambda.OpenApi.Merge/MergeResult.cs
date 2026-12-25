@@ -20,6 +20,11 @@ public class MergeResult
     public IReadOnlyList<MergeWarning> Warnings { get; }
 
     /// <summary>
+    /// Errors that make the merged document unusable. The document is still returned for inspection.
+    /// </summary>
+    public IReadOnlyList<string> Errors { get; }
+
+    /// <summary>
     /// Whether the merge completed successfully (may still have warnings).
     /// </summary>
     public bool Success { get; }
@@ -29,12 +34,18 @@ public class MergeResult
     /// </summary>
     /// <param name="document">The merged OpenAPI document.</param>
     /// <param name="warnings">Warnings generated during the merge process.</param>
-    /// <param name="success">Whether the merge completed successfully.</param>
-    public MergeResult(OpenApiDocument document, IReadOnlyList<MergeWarning>? warnings = null, bool success = true)
+    /// <param name="success">Whether the merge completed successfully. Forced to false when there are errors.</param>
+    /// <param name="errors">Errors that make the merged document unusable.</param>
+    public MergeResult(
+        OpenApiDocument document,
+        IReadOnlyList<MergeWarning>? warnings = null,
+        bool success = true,
+        IReadOnlyList<string>? errors = null)
     {
         Document = document ?? throw new ArgumentNullException(nameof(document));
         Warnings = warnings ?? Array.Empty<MergeWarning>();
-        Success = success;
+        Errors = errors ?? Array.Empty<string>();
+        Success = success && Errors.Count == 0;
     }
 }
 
