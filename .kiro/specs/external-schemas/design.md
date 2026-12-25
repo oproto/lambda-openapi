@@ -6,11 +6,11 @@ Status: draft, for discussion. Nothing here is implemented.
 
 A service that exposes a type from a shared model assembly (for example `Contact`) emits the full schema into its own `openapi.json`. Every service that uses the type repeats the definition, and the merge has to reconcile the copies:
 
-- Identical copies collapse into one schema (`Void`, defined in 8 services, is fine).
-- Copies that differ (a different version of the shared assembly, or a generic named without its type arguments) are renamed with a service prefix (`vendors_Optional`). The prefix then appears in the generated SDK types.
+- Identical copies collapse into one schema.
+- Copies that differ (a different version of the shared assembly) are renamed with a source prefix, for example `orders_Contact` and `billing_Contact`. The prefix then appears in the generated client types.
 - Nothing says that a schema is meant to be shared, or who owns it. If the owner changes, the other services keep emitting their own copy until they are rebuilt, and the merge does not notice.
 
-The experimental Cedar generator solves the same problem with `[CedarExternal("Identity::Tenant")]`. The type is a stub that names a type another project defines. The merge fails when no source defines it (`CEDARM020`, `CEDARM022`) or when the definitions disagree.
+The same problem exists wherever independently built projects share a model, and a common solution is a stub: a type that names a definition owned by another project. The merge then checks that exactly one owner exists, and fails when none does or when the definitions disagree.
 
 ## Goals
 
@@ -18,6 +18,7 @@ The experimental Cedar generator solves the same problem with `[CedarExternal("I
 2. The merge resolves the reference against exactly one owner and fails when it cannot.
 3. The owner of a shared model is generated from the shared assembly, so the shape is defined once.
 4. No change for projects that do not use the feature.
+5. No assumption about how APIs are grouped or deployed. The feature works on any set of input documents given to one merge, however the user organizes services, prefixes or outputs.
 
 ## Non-goals
 
@@ -68,7 +69,7 @@ Consequence: the per-service `openapi.json` is no longer a complete document. To
 
 One source owns each external schema. Two ways to produce it:
 
-- **Owner fragment (recommended).** The shared assembly (or a small project that references it) is built with the source generator and `[assembly: OpenApiSchemaSet]`. It emits a document with `components.schemas` for every `[OpenApiExternal]` type it can see, and no paths. The pipeline drops it into the source bucket next to the service documents (`public/common.json`). `autoDiscover` already picks it up.
+- **Owner fragment (recommended).** The shared assembly (or a small project that references it) is built with the source generator and `[assembly: OpenApiSchemaSet]`. It emits a document with `components.schemas` for every `[OpenApiExternal]` type it can see, and no paths. It is one more input of the merge, like any service document: a file in the input folder or an object in the merge function's source location. `autoDiscover` already picks it up.
 - **A service owns it.** A service that exposes the type without the external mark defines it normally. The merge accepts that as the owner.
 
 ### 4. Merge behavior
@@ -87,7 +88,7 @@ The merge report lists each external schema, its owner and its consumers.
 
 ### 5. Effect on the SDKs
 
-All SDK generators (Kiota, openapi-generator, Swift) see one `Contact` schema. One C# `Contact` class replaces `customers_Contact` and `companies_Contact`, and a common model can be passed between operations of different services.
+Client generators see one `Contact` schema. One C# `Contact` class replaces `orders_Contact` and `billing_Contact`, and a common model can be passed between operations of different services.
 
 ## Phasing
 
@@ -103,12 +104,12 @@ Each phase is a separate PR against `develop`.
 
 - **Do nothing.** Shared models already collapse when identical. Drift shows up only as prefixed names and merge warnings. This is the cheapest option and the current behavior.
 - **A merge-config list of shared schema names** (`"externalSchemas": ["Contact"]`) with no generator change. It avoids the incomplete per-service document, but the list lives away from the code that defines the type and each service still emits a full copy.
-- **A separate `common.json` consumed via `$ref: common.json#/...`.** This needs a bundler with external-reference support and breaks the one-bucket, flat-prefix layout the merge Lambda uses.
+- **A separate `common.json` consumed via `$ref: common.json#/...`.** This needs a bundler with external-reference support and gives up the single-document input model of the merge.
 
 ## Open questions
 
 1. **Version drift.** A service built against an older shared assembly references `Contact` by name only, so a changed shape reaches the SDK without any service rebuild. Is that the wanted behavior? An optional `x-external-schemas` entry with a hash or version could warn when the owner moves.
-2. **Where the owner fragment is built.** In the shared model repo's pipeline, or in a small project per API (public, internal, controlplane), since each prefix merges separately and needs its own owner?
+2. **Where the owner fragment is built.** Where several merges run over different sets of documents, each merge needs the owner among its inputs. Is passing the same owner document to each merge enough, or does the merge config need a way to name owners explicitly?
 3. **Generic types.** Does `Optional<decimal>` count as one external or does the generic definition need an external mark per construction?
 4. **The inline option.** Is `OpenApiInlineExternals` worth the extra code path, or is a complete per-service document not needed?
 5. **Existing services.** The services already generate full copies. With an owner present, should the merge prefer the owner and ignore differing copies with a warning, to allow gradual migration?
