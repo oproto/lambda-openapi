@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`[OpenApiExternal]` and `[assembly: OpenApiExternalType(typeof(...))]`.** A type marked external is referenced by `$ref` and not defined: it is left out of `components.schemas`, its members are not visited, and its name is listed in the document-level extension `x-external-schemas`, which the merge resolves against the source that defines it (phase 3 of `.kiro/specs/external-schemas/design.md`). The schema name is the type name, with type arguments for a generic type, or the name given to the attribute. An unbound generic type in the assembly attribute marks every construction. The specification of such a project is not complete on its own
+
 - **External schemas in the merge.** A source can reference a schema that another source defines by listing its name in the document-level extension `x-external-schemas`. The merge requires exactly one definition (owners that agree count as one), never renames the name, drops the extension from the output and fails with the schema and source names when there is no owner or the owners differ. `MergeResult.ExternalSchemas` and `merge --verbose` show the owner and consumers. `OpenApiDocumentReader.Read` loads a document that references an external schema, and the merge tool and merge Lambda use it. Part of `.kiro/specs/external-schemas/design.md` (phase 2); the generator does not emit the extension yet
 
 - **Lambda Merge Tool**

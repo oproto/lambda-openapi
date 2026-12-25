@@ -26,6 +26,9 @@ This document provides a comprehensive reference for all attributes available in
 - [OpenApiSchemaAttribute](#openapischemaattribute) - Schema customization
 - [OpenApiIgnoreAttribute](#openapiignoreattribute) - Exclude from documentation
 
+### Type Attributes
+- [OpenApiExternalAttribute](#openapiexternalattribute) - Reference a schema that another source defines
+
 ---
 
 ## OpenApiInfoAttribute
@@ -1198,6 +1201,81 @@ public Task<IEnumerable<Product>> GetProducts(
     // Implementation
 }
 ```
+
+---
+
+## OpenApiExternalAttribute
+
+Marks a type as external: another source defines its schema, so the specification references it and does not define it. Use it for a model that several services share, so the schema is defined once. `OpenApiExternalTypeAttribute` does the same for a type from an assembly you cannot edit.
+
+**Namespace:** `Oproto.Lambda.OpenApi.Attributes`
+
+**Target Types:** `Class`, `Struct`, `Enum`, `Interface` (`OpenApiExternalTypeAttribute`: `Assembly`)
+
+### What the generator emits
+
+A property, parameter or response of an external type becomes a reference:
+
+```json
+{ "Customer": { "$ref": "#/components/schemas/Contact" } }
+```
+
+- The schema is not added to `components.schemas`, and the members of the type are not visited, so types that only the external type uses do not appear either.
+- The name is listed in the document-level extension `x-external-schemas`, which the [merge tool](merge-tool.md#external-schemas) uses to find the source that defines it.
+- The specification of the project is not complete on its own: tools that read it alone report an unresolved reference. The merged document is complete.
+
+### Usage Example
+
+```csharp
+[OpenApiExternal]
+public class Contact
+{
+    public string Email { get; set; }
+}
+
+public class Order
+{
+    public string Id { get; set; }
+    public Contact Customer { get; set; }
+}
+```
+
+The schema name is the type name. A generic type includes its type arguments (`Optional<decimal>` is `OptionalOfDecimal`). To choose the name, pass it:
+
+```csharp
+[OpenApiExternal("CustomerContact")]
+public class PersonContact
+{
+    public string Email { get; set; }
+}
+```
+
+For a type from another assembly, mark it on your assembly. An unbound generic type marks every construction. The attribute goes before the type declarations of the file; here the shared types are shown in the same file for completeness:
+
+```csharp
+using Oproto.Lambda.OpenApi.Attributes;
+
+[assembly: OpenApiExternalType(typeof(Shared.Models.Contact))]
+[assembly: OpenApiExternalType(typeof(Shared.Models.Optional<>))]
+
+namespace Shared.Models
+{
+    public class Contact
+    {
+        public string Email { get; set; }
+    }
+
+    public readonly struct Optional<T>
+    {
+        public T Value { get; init; }
+    }
+}
+```
+
+### Notes
+
+- A nullable external property is a plain `$ref`; `nullable` is not written beside it.
+- A project that should define the schema itself must not mark the type external. A way to emit the definition from the owning project is planned.
 
 ---
 
