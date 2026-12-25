@@ -77,10 +77,14 @@ public partial class OpenApiSpecGenerator : IIncrementalGenerator
 
         // Register the final output that will merge and emit the attribute
         context.RegisterSourceOutput(
-            openApiSpecs.Collect(), // Collect() will gather all results
-            (spc, specs) =>
+            openApiSpecs.Collect().Combine(compilationProvider), // Collect() will gather all results
+            (spc, input) =>
             {
-                if (!specs.Any())
+                var specs = input.Left;
+                var schemaSet = HasSchemaSet(input.Right);
+
+                // A project with a schema set has a specification without functions
+                if (!specs.Any() && !schemaSet)
                     return;
 
                 // Report classes that were dropped because generation failed
@@ -91,11 +95,15 @@ public partial class OpenApiSpecGenerator : IIncrementalGenerator
                             GenerationFailedDescriptor, Location.None, spec.Failure.Value.ClassName, spec.Failure.Value.Message));
                 }
 
-                // Get compilation from first spec (all should have same compilation)
-                var compilation = specs.FirstOrDefault().Compilation;
+                // All specs have the same compilation
+                var compilation = input.Right;
 
                 // Merge specs and apply assembly-level OpenApiInfo
                 var mergedDoc = MergeOpenApiDocs(specs.Select(s => s.Doc).ToImmutableArray(), compilation);
+
+                // The schemas of the external types, when this project owns them
+                if (schemaSet)
+                    AddSchemaSet(mergedDoc, compilation);
                 using var writer = new StringWriter();
                 mergedDoc.SerializeAsV3(new OpenApiJsonWriter(writer));
                 var mergedJson = writer.ToString();
