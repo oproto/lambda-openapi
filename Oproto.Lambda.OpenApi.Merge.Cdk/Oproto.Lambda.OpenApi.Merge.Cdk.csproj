@@ -19,8 +19,8 @@
 
   <ItemGroup>
     <!-- AWS CDK -->
-    <PackageReference Include="Amazon.CDK.Lib" Version="2.170.0" />
-    <PackageReference Include="Constructs" Version="10.4.2" />
+    <PackageReference Include="Amazon.CDK.Lib" Version="2.279.0" />
+    <PackageReference Include="Constructs" Version="10.5.0" />
   </ItemGroup>
 
   <ItemGroup>
