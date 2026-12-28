@@ -222,4 +222,55 @@ public class Functions
         Assert.Equal("integer", limit.GetProperty("schema").GetProperty("type").GetString());
         Assert.True(offset.GetProperty("required").GetBoolean());
     }
+
+    [Fact]
+    public void Patch_HasARequestBody_AndItsExampleHasNoWrapperMembers()
+    {
+        var (doc, _) = Run(@"
+public class Order
+{
+    public Patch<string?> Note { get; set; }
+    public Patch<int> Count { get; set; }
+}
+public class Functions
+{
+    [LambdaFunction]
+    [HttpApi(LambdaHttpMethod.Patch, ""/orders/{id}"")]
+    public Order Update(string id, [FromBody] Order body) => body;
+}");
+
+        var body = doc.RootElement.GetProperty("paths").GetProperty("/orders/{id}").GetProperty("patch")
+            .GetProperty("requestBody");
+        var content = body.GetProperty("content").GetProperty("application/json");
+        Assert.Contains("Order", content.GetProperty("schema").ToString());
+
+        if (content.TryGetProperty("example", out var example))
+        {
+            Assert.DoesNotContain("IsSet", example.ToString());
+            Assert.DoesNotContain("Value", example.ToString());
+        }
+    }
+
+    [Fact]
+    public void ComposedExample_UsesTheTypeArgument()
+    {
+        var (doc, _) = Run(@"
+public class Order
+{
+    [OpenApiSchema(Example = ""42"")]
+    public Patch<int> Count { get; set; }
+    public Patch<string?> Note { get; set; }
+    public Patch<bool> Active { get; set; }
+}" + Functions,
+            "[assembly: OpenApiExampleConfig(ComposeFromProperties = true, GenerateDefaults = true)]");
+
+        var example = doc.RootElement.GetProperty("paths").GetProperty("/orders").GetProperty("post")
+            .GetProperty("requestBody").GetProperty("content").GetProperty("application/json")
+            .GetProperty("example");
+
+        Assert.Equal(JsonValueKind.Number, example.GetProperty("count").ValueKind);
+        Assert.Equal(42, example.GetProperty("count").GetInt32());
+        Assert.Equal(JsonValueKind.String, example.GetProperty("note").ValueKind);
+        Assert.True(example.GetProperty("active").ValueKind is JsonValueKind.True or JsonValueKind.False);
+    }
 }
