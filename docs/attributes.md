@@ -1533,8 +1533,19 @@ public class UpdateOrder
 }
 ```
 
-For a type from another assembly, mark it on your assembly with the unbound generic type. The attribute goes before the type declarations of the file:
+For a type from another assembly, mark it on your assembly with the unbound generic type. The attribute goes before the type declarations of the file; here the shared type is shown in the same file for completeness:
 
 ```csharp
-[assembly: OpenApiValueWrapperType(typeof(Shared.Patch<>))]
+using Oproto.Lambda.OpenApi.Attributes;
+
+[assembly: OpenApiValueWrapperType(typeof(Shared.Models.Patch<>))]
+
+namespace Shared.Models
+{
+    public readonly struct Patch<T>
+    {
+        public bool IsSet { get; }
+        public T Value { get; }
+    }
+}
 ```
