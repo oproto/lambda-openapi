@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`[OpenApiValueWrapper]` and `[assembly: OpenApiValueWrapperType(typeof(...))]`.** A marked generic type with one type argument is described as its type argument: the property keeps the nullability of the argument, is never required, and the wrapper has no schema of its own. It applies to bodies, responses, nested models and query parameters. A marker on another shape reports warning `OPENAPI002` (lambda-openapi#71)
+
 - **`[assembly: OpenApiSchemaSet]`.** A project with this attribute defines the external types it can see: types with `[OpenApiExternal]` in the project and in the referenced assemblies, and types listed with `[assembly: OpenApiExternalType]`. Its specification needs no functions and has no paths, `x-external-schemas` does not list the names it defines, and the merge takes it as the owner. Generic external types are not defined (phase 4 of `.kiro/specs/external-schemas/design.md`)
 
 - **`[OpenApiExternal]` and `[assembly: OpenApiExternalType(typeof(...))]`.** A type marked external is referenced by `$ref` and not defined: it is left out of `components.schemas`, its members are not visited, and its name is listed in the document-level extension `x-external-schemas`, which the merge resolves against the source that defines it (phase 3 of `.kiro/specs/external-schemas/design.md`). The schema name is the type name, with type arguments for a generic type, or the name given to the attribute. An unbound generic type in the assembly attribute marks every construction. The specification of such a project is not complete on its own

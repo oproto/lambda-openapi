@@ -37,6 +37,11 @@ public partial class OpenApiSpecGenerator
         if (TryCreateNullableSchema(typeSymbol, memberSymbol, out var nullableSchema))
             return nullableSchema;
 
+        // A value wrapper is described as its type argument
+        var wrapperSchema = TryCreateValueWrapperSchema(typeSymbol, memberSymbol);
+        if (wrapperSchema != null)
+            return wrapperSchema;
+
         // Then check for special types like Ulid
         if (TryCreateSpecialTypeSchema(typeSymbol, out var specialSchema))
             return specialSchema;

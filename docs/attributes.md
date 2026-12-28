@@ -29,6 +29,7 @@ This document provides a comprehensive reference for all attributes available in
 ### Type Attributes
 - [OpenApiExternalAttribute](#openapiexternalattribute) - Reference a schema that another source defines
 - [OpenApiSchemaSetAttribute](#openapischemasetattribute) - Define the external schemas in this project
+- [OpenApiValueWrapperAttribute](#openapivaluewrapperattribute) - Describe a wrapper type as its type argument
 
 ---
 
@@ -1485,3 +1486,66 @@ This generates:
 - [Getting Started Guide](getting-started.md) - Quick start guide for using Oproto.Lambda.OpenApi
 - [Configuration Guide](configuration.md) - MSBuild configuration options
 - [Examples Project](../Oproto.Lambda.OpenApi.Examples/) - Complete working examples
+
+---
+
+## OpenApiValueWrapperAttribute
+
+Marks a generic type with one type argument as a value wrapper. A property of that type is described as the type argument and is never required. Use it for a type that adds "may be omitted" to a value, such as `Patch<T>` for partial updates. `OpenApiValueWrapperTypeAttribute` does the same for a type from an assembly you cannot edit.
+
+**Namespace:** `Oproto.Lambda.OpenApi.Attributes`
+
+**Target Types:** `Class`, `Struct` (`OpenApiValueWrapperTypeAttribute`: `Assembly`)
+
+Only marked types are unwrapped. An unmarked generic such as `Page<T>` keeps its own properties.
+
+### What the generator emits
+
+| C# property | in `required` | schema | valid on the wire |
+|---|---|---|---|
+| `int` | yes | `integer` | value |
+| `int?` | yes | `integer`, nullable | null, value |
+| `Patch<int>` | no | `integer` | absent, value |
+| `Patch<int?>` | no | `integer`, nullable | absent, null, value |
+
+- The schema is the schema of the type argument, including `$ref`, enums, collections and dictionaries, and the `[OpenApiSchema]` settings and XML documentation of the property.
+- The property keeps the nullability of the type argument.
+- The wrapper never gets a schema in `components.schemas`, and its members do not appear.
+- The same applies to request bodies, response bodies, nested models and `[FromQuery]` parameters. A wrapped query parameter is never required, even with `[OpenApiSchema(Required = true)]`.
+- A marker on a type that is not generic with exactly one type argument reports warning `OPENAPI002` and the type is described as usual.
+
+The library only describes the wire format. The JSON converter of your application reads an omitted property as "not set" and an explicit `null` as "set to null". A generated client may not be able to send an explicit `null` apart from "not set", so check each client generator you use for partial updates.
+
+### Usage Example
+
+```csharp
+[OpenApiValueWrapper]
+public readonly struct Patch<T>
+{
+    public bool IsSet { get; }
+    public T Value { get; }
+}
+
+public class UpdateOrder
+{
+    public Patch<string?> Note { get; init; }
+    public Patch<int> Quantity { get; init; }
+}
+```
+
+For a type from another assembly, mark it on your assembly with the unbound generic type. The attribute goes before the type declarations of the file; here the shared type is shown in the same file for completeness:
+
+```csharp
+using Oproto.Lambda.OpenApi.Attributes;
+
+[assembly: OpenApiValueWrapperType(typeof(Shared.Models.Patch<>))]
+
+namespace Shared.Models
+{
+    public readonly struct Patch<T>
+    {
+        public bool IsSet { get; }
+        public T Value { get; }
+    }
+}
+```
