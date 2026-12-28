@@ -87,6 +87,8 @@ public partial class OpenApiSpecGenerator : IIncrementalGenerator
                 if (!specs.Any() && !schemaSet)
                     return;
 
+                ReportInvalidValueWrappers(spc.ReportDiagnostic, input.Right);
+
                 // Report classes that were dropped because generation failed
                 foreach (var spec in specs)
                 {
@@ -1014,8 +1016,12 @@ using Oproto.Lambda.OpenApi.Attributes;
     ///     non-nullable value type without a default value. Nullable value types, parameters with a default
     ///     value and reference types stay optional unless the attribute says otherwise.
     /// </summary>
-    private static bool IsQueryParameterRequired(IParameterSymbol parameter)
+    private bool IsQueryParameterRequired(IParameterSymbol parameter)
     {
+        // A value wrapper means the parameter may be omitted, whatever else says
+        if (TryGetWrappedType(parameter.Type, out _))
+            return false;
+
         var schemaAttribute = parameter.GetAttributes()
             .FirstOrDefault(a => a.AttributeClass?.Name is "OpenApiSchema" or "OpenApiSchemaAttribute");
         if (schemaAttribute != null)
