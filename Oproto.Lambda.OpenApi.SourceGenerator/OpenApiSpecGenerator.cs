@@ -1416,10 +1416,11 @@ using Oproto.Lambda.OpenApi.Attributes;
                 operation.ExternalDocs = endpoint.ExternalDocs;
             }
 
-            // Add request body for POST/PUT methods
+            // Add request body for POST/PUT/PATCH methods
             if (!string.IsNullOrEmpty(endpoint.HttpMethod) &&
                 (endpoint.HttpMethod.Equals("POST", StringComparison.OrdinalIgnoreCase) ||
-                 endpoint.HttpMethod.Equals("PUT", StringComparison.OrdinalIgnoreCase)))
+                 endpoint.HttpMethod.Equals("PUT", StringComparison.OrdinalIgnoreCase) ||
+                 endpoint.HttpMethod.Equals("PATCH", StringComparison.OrdinalIgnoreCase)))
                 operation.RequestBody = CreateRequestBody(endpoint);
         }
         catch (Exception ex)

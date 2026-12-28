@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **PATCH request bodies.** A `PATCH` endpoint with a `[FromBody]` parameter had no `requestBody` in the specification; only `POST` and `PUT` did. `PATCH` now gets one the same way
+- **Composed examples of value wrappers.** With `ComposeFromProperties`, a property of a value wrapper type uses the example of its type argument, both for an explicit `[OpenApiSchema(Example = ...)]` and a generated default
+
 ### Added
 
 - **`[OpenApiValueWrapper]` and `[assembly: OpenApiValueWrapperType(typeof(...))]`.** A marked generic type with one type argument is described as its type argument: the property keeps the nullability of the argument, is never required, and the wrapper has no schema of its own. It applies to bodies, responses, nested models and query parameters. A marker on another shape reports warning `OPENAPI002` (lambda-openapi#71)

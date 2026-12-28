@@ -1533,6 +1533,8 @@ public class UpdateOrder
 }
 ```
 
+The generator matches the attribute by name. A library that defines a wrapper and does not want to depend on this package can declare its own `internal sealed class OpenApiValueWrapperAttribute : Attribute` in any namespace and put it on the wrapper; services that use the library get the same output.
+
 For a type from another assembly, mark it on your assembly with the unbound generic type. The attribute goes before the type declarations of the file; here the shared type is shown in the same file for completeness:
 
 ```csharp

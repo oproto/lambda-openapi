@@ -136,7 +136,8 @@ public partial class OpenApiSpecGenerator
 
             if (exampleArg.Value.Value is string exampleValue && !string.IsNullOrEmpty(exampleValue))
             {
-                return ConvertExampleToTypedValue(exampleValue, property.Type);
+                var exampleType = TryGetWrappedType(property.Type, out var wrapped) ? wrapped : property.Type;
+                return ConvertExampleToTypedValue(exampleValue, exampleType);
             }
         }
 
@@ -158,6 +159,10 @@ public partial class OpenApiSpecGenerator
     private IOpenApiAny? GenerateDefaultExample(IPropertySymbol property, AttributeData? schemaAttr)
     {
         var type = property.Type;
+
+        // A value wrapper is described as its type argument
+        if (TryGetWrappedType(type, out var wrapped))
+            type = wrapped;
 
         // Handle nullable types - unwrap to get the underlying type
         if (type is INamedTypeSymbol namedType &&
