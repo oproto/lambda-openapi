@@ -504,6 +504,66 @@ public class PathMerger
     }
 
     /// <summary>
+    /// Copy a component schema's own definition and rewrite the references inside it with the renames of its source.
+    /// Unlike <see cref="CloneSchemaWithRewrites"/>, the schema's own reference (the one the reader sets on a component
+    /// entry) is dropped so the body is written, and every other field is kept.
+    /// </summary>
+    public static OpenApiSchema CloneComponentSchemaWithRewrites(
+        OpenApiSchema schema,
+        IReadOnlyDictionary<string, string> schemaRenames)
+    {
+        var cloned = RewriteInline(schema, schemaRenames);
+        cloned.Reference = null;
+        return cloned;
+    }
+
+    private static OpenApiSchema RewriteNested(OpenApiSchema schema, IReadOnlyDictionary<string, string> schemaRenames)
+    {
+        // A reference is rewritten and not followed: the reader resolves it to the target object, which can be cyclic
+        if (schema.Reference != null)
+        {
+            return new OpenApiSchema
+            {
+                Reference = RewriteReference(schema.Reference, schemaRenames),
+                Nullable = schema.Nullable
+            };
+        }
+
+        return RewriteInline(schema, schemaRenames);
+    }
+
+    private static OpenApiSchema RewriteInline(OpenApiSchema schema, IReadOnlyDictionary<string, string> schemaRenames)
+    {
+        var cloned = new OpenApiSchema(schema);
+
+        if (schema.Items != null)
+            cloned.Items = RewriteNested(schema.Items, schemaRenames);
+
+        if (schema.Properties != null && schema.Properties.Count > 0)
+        {
+            cloned.Properties = schema.Properties.ToDictionary(
+                p => p.Key, p => RewriteNested(p.Value, schemaRenames));
+        }
+
+        if (schema.AdditionalProperties != null)
+            cloned.AdditionalProperties = RewriteNested(schema.AdditionalProperties, schemaRenames);
+
+        if (schema.AllOf != null && schema.AllOf.Count > 0)
+            cloned.AllOf = schema.AllOf.Select(s => RewriteNested(s, schemaRenames)).ToList();
+
+        if (schema.OneOf != null && schema.OneOf.Count > 0)
+            cloned.OneOf = schema.OneOf.Select(s => RewriteNested(s, schemaRenames)).ToList();
+
+        if (schema.AnyOf != null && schema.AnyOf.Count > 0)
+            cloned.AnyOf = schema.AnyOf.Select(s => RewriteNested(s, schemaRenames)).ToList();
+
+        if (schema.Not != null)
+            cloned.Not = RewriteNested(schema.Not, schemaRenames);
+
+        return cloned;
+    }
+
+    /// <summary>
     /// Rewrite a reference according to the schema renames dictionary.
     /// </summary>
     public static OpenApiReference RewriteReference(

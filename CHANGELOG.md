@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Merge with `schemaConflict: rename`.** A renamed schema was written as a `$ref` to the schema it conflicted with, and references inside the schemas of the source that renamed it still pointed at the other source's schema. The renamed schema now has its own body, and references in properties, array items, `allOf`/`oneOf`/`anyOf`, `additionalProperties` and `not` use the final name (lambda-openapi#81)
 - **PATCH request bodies.** A `PATCH` endpoint with a `[FromBody]` parameter had no `requestBody` in the specification; only `POST` and `PUT` did. `PATCH` now gets one the same way
 - **Composed examples of value wrappers.** With `ComposeFromProperties`, a property of a value wrapper type uses the example of its type argument, both for an explicit `[OpenApiSchema(Example = ...)]` and a generated default
 

@@ -166,6 +166,19 @@ public class SchemaDeduplicator
     }
 
     /// <summary>
+    /// Get the schemas a source provides, by their final names in the merged document.
+    /// A schema that matched an identical schema of an earlier source is provided by that source.
+    /// </summary>
+    /// <param name="sourceName">The source name.</param>
+    /// <returns>The final schema names and the schemas as that source defined them.</returns>
+    public IEnumerable<KeyValuePair<string, OpenApiSchema>> GetSchemasOf(string sourceName)
+    {
+        return _schemas
+            .Where(kvp => kvp.Value.SourceName == sourceName)
+            .Select(kvp => new KeyValuePair<string, OpenApiSchema>(kvp.Key, kvp.Value.Schema));
+    }
+
+    /// <summary>
     /// Get all deduplicated schemas.
     /// </summary>
     /// <returns>A dictionary of schema names to schemas.</returns>
