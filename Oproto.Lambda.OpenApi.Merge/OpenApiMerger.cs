@@ -80,6 +80,24 @@ public class OpenApiMerger
             mergedDocument.Components.Schemas[schema.Key] = schema.Value;
         }
 
+        // A source's schemas refer to its own schemas by their original names: write each renamed schema's own body,
+        // and point the references inside the schemas of a source that renamed something at the final names
+        foreach (var (source, _) in documentList)
+        {
+            var sourceName = GetSourceName(source);
+            var renames = schemaDeduplicator.GetRenames(sourceName);
+            if (!renames.Any(r => r.Key != r.Value))
+            {
+                continue;
+            }
+
+            foreach (var schema in schemaDeduplicator.GetSchemasOf(sourceName).ToList())
+            {
+                mergedDocument.Components.Schemas[schema.Key] =
+                    PathMerger.CloneComponentSchemaWithRewrites(schema.Value, renames);
+            }
+        }
+
         // Phase 2: Merge paths with reference rewriting
         var pathMerger = new PathMerger();
         foreach (var (source, document) in documentList)
